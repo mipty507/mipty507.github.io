@@ -602,11 +602,17 @@ start();
 </script>
 <!-- ========== Wepa social : photos des voyageurs (bloc ajouté ; le reste de la page est inchangé) ========== -->
 <style>
-  #soBtn { position: absolute; right: 14px; bottom: 214px; z-index: 5; display: flex; align-items: center; gap: 6px;
-           background: #fff; color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; padding: 8px 14px 8px 11px;
-           font: 800 14px Figtree, sans-serif; cursor: pointer; box-shadow: 3px 3px 0 var(--ink); }
-  body.chatting #soBtn { bottom: 158px; }
-  #soBtn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+  /* Explorer et Photos : deux petites icônes rondes et discrètes (le libellé reste pour l'info-bulle et les lecteurs d'écran) */
+  #waBtn, #soBtn { position: absolute; right: 12px; z-index: 5; width: 40px; height: 40px; padding: 0; display: grid; place-items: center;
+           background: rgba(255,255,255,.82); color: var(--ink); border: 1.5px solid rgba(15,27,45,.35); border-radius: 50%;
+           font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.15); opacity: .85;
+           -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); transition: opacity .15s, transform .15s; }
+  #waBtn:hover, #soBtn:hover, #waBtn:focus-visible, #soBtn:focus-visible { opacity: 1; }
+  #waBtn:active, #soBtn:active { transform: scale(.92); box-shadow: none; }
+  #waBtn { bottom: 164px; } body.chatting #waBtn { bottom: 108px; }
+  #soBtn { bottom: 212px; } body.chatting #soBtn { bottom: 156px; }
+  #waBtn .cmp { animation: none; font-size: 20px; }
+  #waLab, #soLab { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   #so { width: 100vw; max-width: 560px; height: 100dvh; max-height: 100dvh; margin: auto; padding: 0; border: 0; background: #000; color: #fff; }
   @media (min-width: 860px) { #so { height: 92dvh; border-radius: 22px; } }
   #so::backdrop { background: rgba(0,0,0,.7); }
@@ -653,7 +659,7 @@ start();
   #soSheet .link { background: none; border: 0; color: var(--c); text-decoration: underline; font: 700 13px Figtree, sans-serif; cursor: pointer; padding: 0; margin-top: 6px; }
 </style>
 
-<button id="soBtn" type="button" aria-label="fotos">📸 <span id="soLab">Fotos</span></button>
+<button id="soBtn" type="button"><span aria-hidden="true">📷</span><span id="soLab">Fotos</span></button>
 <dialog id="so">
   <div class="top" id="soTop"></div>
   <div id="soFeed"></div>
@@ -710,7 +716,11 @@ const E = s => esc(s);
 let tok = ""; try { tok = localStorage.getItem("wepa_tok") || ""; } catch (e) {}
 let me = null, fol = {users: [], zones: [], provs: []}, mode = "all", ident = "", last = "", busy = false, done = false, zones = [];
 const H = () => tok ? {"Authorization": "Bearer " + tok} : {};
-const lab = () => { $("soLab").textContent = S().btn; };
+const lab = () => {                    // info-bulles ; la boussole d'Explorer devient une petite paire de lunettes
+  $("soLab").textContent = S().btn; $("soBtn").title = S().btn;
+  const c = document.querySelector("#waBtn .cmp"); if (c) c.textContent = "👓";
+  const w = $("waLab"); if (w) $("waBtn").title = w.textContent;
+};
 lab(); document.querySelectorAll("#langs button").forEach(b => b.addEventListener("click", () => setTimeout(lab, 0)));
 if (typeof HOTEL !== "undefined" && HOTEL) $("soBtn").style.display = "none";      // page d'un hôtel : pas de fil social
 
