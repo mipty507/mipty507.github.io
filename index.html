@@ -600,5 +600,329 @@ async function start() {
 }
 start();
 </script>
+<!-- ========== Wepa social : photos des voyageurs (bloc ajouté ; le reste de la page est inchangé) ========== -->
+<style>
+  #soBtn { position: absolute; right: 14px; bottom: 214px; z-index: 5; display: flex; align-items: center; gap: 6px;
+           background: #fff; color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; padding: 8px 14px 8px 11px;
+           font: 800 14px Figtree, sans-serif; cursor: pointer; box-shadow: 3px 3px 0 var(--ink); }
+  body.chatting #soBtn { bottom: 158px; }
+  #soBtn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+  #so { width: 100vw; max-width: 560px; height: 100dvh; max-height: 100dvh; margin: auto; padding: 0; border: 0; background: #000; color: #fff; }
+  @media (min-width: 860px) { #so { height: 92dvh; border-radius: 22px; } }
+  #so::backdrop { background: rgba(0,0,0,.7); }
+  #so .top { position: absolute; top: 0; left: 0; right: 0; z-index: 3; display: flex; gap: 6px; align-items: center; padding: 10px;
+             background: linear-gradient(rgba(0,0,0,.65), rgba(0,0,0,0)); }
+  #so .top button, #so .top select { border: 2px solid #fff; background: rgba(0,0,0,.35); color: #fff; border-radius: 999px; padding: 5px 11px;
+             font: 700 13px Figtree, sans-serif; cursor: pointer; }
+  #so .top button.on { background: #fff; color: #000; }
+  #so .top .x { margin-left: auto; width: 36px; height: 36px; padding: 0; }
+  #soFeed { height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; }
+  .sp { position: relative; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; justify-content: center; }
+  .sp .car { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; height: 100%; scrollbar-width: none; }
+  .sp .car::-webkit-scrollbar { display: none; }
+  .sp .car img { flex: none; width: 100%; height: 100%; object-fit: contain; scroll-snap-align: center; background: #000; }
+  .sp .dots { position: absolute; top: 58px; left: 0; right: 0; display: flex; justify-content: center; gap: 5px; z-index: 2; }
+  .sp .dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.45); }
+  .sp .dots i.on { background: #fff; }
+  .sp .info { position: absolute; left: 0; right: 0; bottom: 0; padding: 70px 14px 18px; z-index: 2;
+              background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.8)); font-size: 14px; line-height: 1.4; }
+  .sp .info .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .sp .info button.ch { border: 1.5px solid #fff; background: rgba(0,0,0,.3); color: #fff; border-radius: 999px; padding: 2px 10px;
+                        font: 700 12.5px Figtree, sans-serif; cursor: pointer; }
+  .sp .info button.fo { border: 0; background: var(--mango); color: var(--ink); border-radius: 999px; padding: 2px 9px; font: 800 11.5px Figtree, sans-serif; cursor: pointer; }
+  .sp .info button.fo.on { background: #fff; }
+  .sp .info .st { color: #ffd34d; letter-spacing: 1px; }
+  .sp .info .dt { opacity: .7; font-size: 12px; }
+  #so .empty { height: 100%; display: grid; place-items: center; text-align: center; padding: 30px; font-size: 16px; opacity: .85; }
+  #soAdd { position: absolute; right: 16px; bottom: 22px; z-index: 4; width: 58px; height: 58px; border-radius: 50%; border: 3px solid var(--ink);
+           background: var(--mango); color: var(--ink); font: 800 30px/1 Figtree, sans-serif; cursor: pointer; box-shadow: 3px 3px 0 #fff; }
+  #soSheet { position: absolute; inset: auto 0 0 0; z-index: 5; max-height: 88%; overflow-y: auto; background: var(--sea); color: var(--ink);
+             border-radius: 20px 20px 0 0; padding: 16px 16px 22px; box-shadow: 0 -8px 30px rgba(0,0,0,.5); }
+  #soSheet h3 { margin: 0 0 6px; font: 18px Bungee, sans-serif; }
+  #soSheet label { display: block; font-size: 13px; font-weight: 700; margin-top: 10px; }
+  #soSheet input, #soSheet select, #soSheet textarea { width: 100%; margin-top: 4px; border: 2px solid var(--ink); border-radius: 10px; padding: 8px 10px;
+             font: 15px Figtree, sans-serif; background: #fff; color: var(--ink); }
+  #soSheet .go { width: 100%; margin-top: 14px; border: 2px solid var(--ink); background: var(--mango); border-radius: 12px; padding: 10px;
+             font: 800 15px Figtree, sans-serif; cursor: pointer; box-shadow: 3px 3px 0 var(--ink); color: var(--ink); }
+  #soSheet .ghost { background: #fff; box-shadow: none; }
+  #soSheet .small { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  #soSheet .msg { margin-top: 10px; font-weight: 700; }
+  #soSheet .thumbs { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; }
+  #soSheet .thumbs img { height: 70px; border-radius: 8px; border: 2px solid var(--ink); }
+  #soSheet .stars button { font-size: 28px; background: none; border: 0; cursor: pointer; color: #c9a227; padding: 0 2px; }
+  #soSheet .link { background: none; border: 0; color: var(--c); text-decoration: underline; font: 700 13px Figtree, sans-serif; cursor: pointer; padding: 0; margin-top: 6px; }
+</style>
+
+<button id="soBtn" type="button" aria-label="fotos">📸 <span id="soLab">Fotos</span></button>
+<dialog id="so">
+  <div class="top" id="soTop"></div>
+  <div id="soFeed"></div>
+  <button id="soAdd" type="button" aria-label="+">+</button>
+  <div id="soSheet" hidden></div>
+</dialog>
+
+<script>
+(() => {
+const ST = {
+  es: {btn: "Fotos", all: "Todo", fol: "Siguiendo", place: "📍 Lugar…", empty: "Todavía no hay fotos aquí. ¡Sé el primero en publicar!",
+       emptyF: "Aún no sigues a nadie. Toca « Seguir » en una foto (viajero, lugar o negocio).", follow: "Seguir", following: "Siguiendo",
+       login: "Únete a Wepa", pseudo: "Tu seudónimo", create: "Crear mi cuenta", have: "Ya tengo una cuenta", code: "Tu código secreto",
+       verify: "Entrar", keep: "¡Listo! Este es tu código secreto. Guárdalo (captura de pantalla o nota): sirve para entrar desde otro teléfono.",
+       copy: "Copiar el código", copied: "Copiado", cont: "Continuar", mycode: "Mi código", post: "Publicar fotos", photos: "Fotos (hasta 5)",
+       where: "¿Dónde estás?", whereAt: "¿En qué lugar exactamente? (opcional)", none: "— ninguno —", notIn: "¿No está en la lista? Proponerlo",
+       propName: "Nombre del lugar que propones", rate: "Tu nota para este lugar (opcional)", text: "Unas palabras (opcional)",
+       publish: "Enviar", review: "¡Recibido! Tu foto aparecerá después de una revisión rápida.", cancel: "Cancelar", err: "Algo falló, inténtalo de nuevo.",
+       needLogin: "Inicia sesión para seguir.", choose: "Elige un lugar", logout: "Salir", 
+       rateNeeds: "Para dar una nota, elige el lugar (o propónlo).", propOpen: "Abrimos el formulario « Proponer una dirección » : envíalo y vuelve a publicar tu foto."},
+  en: {btn: "Photos", all: "All", fol: "Following", place: "📍 Place…", empty: "No photos here yet. Be the first to post!",
+       emptyF: "You don't follow anyone yet. Tap “Follow” on a photo (traveller, place or business).", follow: "Follow", following: "Following",
+       login: "Join Wepa", pseudo: "Your nickname", create: "Create my account", have: "I already have an account", code: "Your secret code",
+       verify: "Sign in", keep: "Done! This is your secret code. Keep it (screenshot or note): you need it to sign in from another phone.",
+       copy: "Copy the code", copied: "Copied", cont: "Continue", mycode: "My code", post: "Post photos", photos: "Photos (up to 5)",
+       where: "Where are you?", whereAt: "Which place exactly? (optional)", none: "— none —", notIn: "Not in the list? Suggest it",
+       propName: "Name of the place you suggest", rate: "Your rating for this place (optional)", text: "A few words (optional)",
+       publish: "Send", review: "Got it! Your photo will show up after a quick review.", cancel: "Cancel", err: "Something went wrong, try again.",
+       needLogin: "Sign in to follow.", choose: "Choose a place", logout: "Sign out", 
+       rateNeeds: "To rate, choose the place (or suggest it).", propOpen: "We opened the “Suggest a place” form: send it, then post your photo again."},
+  fr: {btn: "Photos", all: "Tout", fol: "Abonnements", place: "📍 Lieu…", empty: "Pas encore de photo ici. Sois le premier à publier !",
+       emptyF: "Tu ne suis personne pour l'instant. Touche « Suivre » sur une photo (voyageur, lieu ou commerce).", follow: "Suivre", following: "Suivi",
+       login: "Rejoins Wepa", pseudo: "Ton pseudo", create: "Créer mon compte", have: "J'ai déjà un compte", code: "Ton code secret",
+       verify: "Entrer", keep: "C'est fait ! Voici ton code secret. Garde-le (capture d'écran ou note) : il sert à te reconnecter depuis un autre téléphone.",
+       copy: "Copier le code", copied: "Copié", cont: "Continuer", mycode: "Mon code", post: "Publier des photos", photos: "Photos (5 max.)",
+       where: "Où es-tu ?", whereAt: "Dans quel endroit précisément ? (facultatif)", none: "— aucun —", notIn: "Il n'est pas dans la liste ? Propose-le",
+       propName: "Nom de l'endroit que tu proposes", rate: "Ta note pour cet endroit (facultatif)", text: "Quelques mots (facultatif)",
+       publish: "Envoyer", review: "Bien reçu ! Ta photo apparaîtra après une vérification rapide.", cancel: "Annuler", err: "Un souci, réessaie.",
+       needLogin: "Connecte-toi pour suivre.", choose: "Choisis un lieu", logout: "Déconnexion", 
+       rateNeeds: "Pour noter, choisis l'endroit (ou propose-le).", propOpen: "On a ouvert le formulaire « Proposer une adresse » : envoie-le, puis republie ta photo."},
+};
+const S = () => ST[lang] || ST.en;
+const ERR = {     // messages du serveur (en espagnol) traduits pour la page
+  "código incorrecto": {en: "Wrong code", fr: "Code incorrect"},
+  "Demasiadas cuentas creadas. Inténtalo más tarde.": {en: "Too many accounts created. Try again later.", fr: "Trop de comptes créés. Réessaie plus tard."},
+  "ese seudónimo ya existe, elige otro": {en: "That nickname is taken, choose another", fr: "Ce pseudo existe déjà, choisis-en un autre"},
+  "el seudónimo necesita al menos 3 caracteres": {en: "Nickname needs at least 3 characters", fr: "Le pseudo doit faire au moins 3 caractères"},
+  "elige un lugar de la lista": {en: "Choose a place from the list", fr: "Choisis un lieu dans la liste"},
+  "añade al menos una foto": {en: "Add at least one photo", fr: "Ajoute au moins une photo"},
+};
+const tr = m => { if (lang === "es") return m; if (ERR[m]) return ERR[m][lang] || m;
+  return m; };
+const E = s => esc(s);
+let tok = ""; try { tok = localStorage.getItem("wepa_tok") || ""; } catch (e) {}
+let me = null, fol = {users: [], zones: [], provs: []}, mode = "all", ident = "", last = "", busy = false, done = false, zones = [];
+const H = () => tok ? {"Authorization": "Bearer " + tok} : {};
+const lab = () => { $("soLab").textContent = S().btn; };
+lab(); document.querySelectorAll("#langs button").forEach(b => b.addEventListener("click", () => setTimeout(lab, 0)));
+if (typeof HOTEL !== "undefined" && HOTEL) $("soBtn").style.display = "none";      // page d'un hôtel : pas de fil social
+
+async function j(path, opt = {}) {
+  const r = await fetch(API + path, {...opt, headers: {...(opt.headers || {}), ...H()}});
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401 && tok && path.startsWith("/api/social/me")) { tok = ""; try { localStorage.removeItem("wepa_tok"); } catch (e) {} }
+  if (!r.ok) throw new Error(tr(d.error || S().err));
+  return d;
+}
+async function loadMe() {
+  if (!tok) { me = null; return; }
+  try { const d = await j("/api/social/me"); me = d.user; fol = d.follows || fol; } catch (e) { me = null; }
+}
+function top() {
+  const s = S();
+  $("soTop").innerHTML = `<button data-m="all" class="${mode === "all" ? "on" : ""}">${E(s.all)}</button>
+    <button data-m="following" class="${mode === "following" ? "on" : ""}">${E(s.fol)}</button>
+    <select id="soZone"><option value="">${E(s.place)}</option>${zones.map(z => `<option${mode === "zone" && ident === z ? " selected" : ""}>${E(z)}</option>`).join("")}</select>
+    ${me ? `<button data-out="1" title="${E(s.logout)}">👤 ${E(me.pseudo)}</button>` : ""}
+    <button class="x" data-close="1" aria-label="close">✕</button>`;
+  $("soZone").onchange = e => e.target.value ? show("zone", e.target.value) : show("all");
+}
+async function show(m, id = "") {
+  mode = m; ident = id; last = ""; done = false; $("soFeed").innerHTML = ""; $("soFeed").scrollTop = 0; top(); await more();
+}
+async function more() {
+  if (busy || done) return; busy = true;
+  try {
+    const d = await j(`/api/social/feed?mode=${mode}&id=${encodeURIComponent(ident)}&before=${encodeURIComponent(last)}`);
+    if (!d.items.length) {
+      done = true;
+      if (!last) $("soFeed").innerHTML = `<div class="empty">${E(mode === "following" ? S().emptyF : S().empty)}</div>`;
+    }
+    for (const p of d.items) $("soFeed").appendChild(card(p));
+    if (d.items.length) last = d.items[d.items.length - 1].id;
+  } catch (e) { if (!last) $("soFeed").innerHTML = `<div class="empty">${E(e.message)}</div>`; }
+  busy = false;
+}
+$("soFeed").addEventListener("scroll", () => {
+  const f = $("soFeed"); if (f.scrollTop + f.clientHeight * 2 > f.scrollHeight) more();
+});
+function isF(kind, id) { return (fol[{user: "users", zone: "zones", prov: "provs"}[kind]] || []).includes(id); }
+function fbtn(kind, id) {
+  if (kind === "user" && me && me.id === id) return "";
+  const on = isF(kind, id);
+  return `<button class="fo ${on ? "on" : ""}" data-fk="${kind}" data-fi="${E(id)}">${E(on ? S().following : S().follow)}</button>`;
+}
+function card(p) {
+  const d = document.createElement("section"); d.className = "sp";
+  const st = p.nota ? `<span class="st">${"★".repeat(p.nota)}${"☆".repeat(5 - p.nota)}</span>` : "";
+  d.innerHTML = `<div class="car">${p.fotos.map(f => `<img loading="lazy" alt="" src="${E(media(f))}">`).join("")}</div>
+    ${p.fotos.length > 1 ? `<div class="dots">${p.fotos.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}
+    <div class="info">
+      <div class="row"><button class="ch" data-sm="user" data-si="${E(p.user.id)}">👤 ${E(p.user.pseudo)}</button>${fbtn("user", p.user.id)}</div>
+      <div class="row"><button class="ch" data-sm="zone" data-si="${E(p.zone)}">📍 ${E(p.zone)}</button>${fbtn("zone", p.zone)}
+        ${p.prov ? `<button class="ch" data-sm="prov" data-si="${E(p.prov)}">🏠 ${E(p.prov_nom)}</button>${fbtn("prov", p.prov)}` : p.prov_nom ? `<span>🏠 ${E(p.prov_nom)}</span>` : ""} ${st}</div>
+      ${p.texto ? `<div>${E(p.texto)}</div>` : ""}<div class="dt">${E(p.fecha)}</div>
+    </div>`;
+  const car = d.querySelector(".car"), dots = d.querySelectorAll(".dots i");
+  if (dots.length) car.addEventListener("scroll", () => {
+    const i = Math.round(car.scrollLeft / car.clientWidth); dots.forEach((x, k) => x.classList.toggle("on", k === i));
+  });
+  return d;
+}
+$("so").addEventListener("click", async ev => {
+  const t = ev.target.closest("button"); if (!t) return;
+  if (t.dataset.close) return $("so").close();
+  if (t.dataset.m) return show(t.dataset.m);
+  if (t.dataset.out) {
+    let code = ""; try { code = localStorage.getItem("wepa_code") || ""; } catch (e) {}
+    const s = S();
+    sheet(`<h3>👤 ${E(me ? me.pseudo : "")}</h3>${code ? `<div class="small" style="color:var(--ink)">${E(s.mycode)} :</div>
+      <div style="font:800 22px monospace;letter-spacing:2px;margin:6px 0 4px">${E(code)}</div>` : ""}
+      <button class="go ghost" id="so_lo">${E(s.logout)}</button><button class="go" id="so_x2">${E(s.cancel)}</button>`);
+    $("so_x2").onclick = closeSheet;
+    $("so_lo").onclick = () => { tok = ""; me = null; try { localStorage.removeItem("wepa_tok"); } catch (e) {} closeSheet(); show("all"); };
+    return;
+  }
+  if (t.dataset.sm) return show(t.dataset.sm, t.dataset.si);
+  if (t.dataset.fk) {
+    if (!me) return login(() => {});
+    const on = !isF(t.dataset.fk, t.dataset.fi);
+    try { const d = await j("/api/social/follow", {method: "POST", headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({kind: t.dataset.fk, id: t.dataset.fi, on})}); fol = d.follows; }
+    catch (e) { return alert(e.message); }
+    document.querySelectorAll(`#soFeed [data-fk="${t.dataset.fk}"][data-fi="${CSS.escape(t.dataset.fi)}"]`).forEach(b => {
+      b.classList.toggle("on", on); b.textContent = on ? S().following : S().follow; });
+  }
+});
+$("soBtn").onclick = async () => {
+  $("so").showModal();
+  if (!zones.length) { try { zones = (await j("/api/social/zones")).zones; } catch (e) {} }
+  await loadMe(); show(mode === "following" && !me ? "all" : mode, ident);
+};
+
+// ---------- connexion : pseudo + code secret (Wepa n'a pas de WhatsApp) ----------
+function sheet(html) { $("soSheet").innerHTML = html; $("soSheet").hidden = false; }
+function closeSheet() { $("soSheet").hidden = true; $("soSheet").innerHTML = ""; }
+function saveTok(d) { tok = d.token; try { localStorage.setItem("wepa_tok", tok); if (d.code) localStorage.setItem("wepa_code", d.code); } catch (e) {} }
+function showCode(code, after) {
+  const s = S();
+  sheet(`<h3>${E(s.code)}</h3><div class="small" style="font-size:14px;color:var(--ink)">${E(s.keep)}</div>
+    <div style="font:800 26px/1.2 monospace;letter-spacing:2px;text-align:center;margin:14px 0;padding:12px;background:#fff;border:2px dashed var(--ink);border-radius:12px">${E(code)}</div>
+    <button class="go ghost" id="so_cp">📋 ${E(s.copy)}</button><button class="go" id="so_ok">${E(s.cont)}</button>`);
+  $("so_cp").onclick = async () => { try { await navigator.clipboard.writeText(code); $("so_cp").textContent = "✓ " + s.copied; } catch (e) {} };
+  $("so_ok").onclick = () => { closeSheet(); after && after(); };
+}
+function login(after) {
+  const s = S();
+  sheet(`<h3>${E(s.login)}</h3>
+    <label>${E(s.pseudo)}<input id="so_ps" maxlength="24" autocomplete="nickname"></label>
+    <button class="go" id="so_new">${E(s.create)}</button>
+    <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">${E(s.have)}</summary>
+      <label>${E(s.code)}<input id="so_code" maxlength="16" autocomplete="off" placeholder="XXXX-XXXX-XXXX" style="text-transform:uppercase"></label>
+      <button class="go" id="so_in">${E(s.verify)}</button></details>
+    <div class="msg" id="so_m" role="status"></div>
+    <button class="go ghost" id="so_x">${E(s.cancel)}</button>`);
+  $("so_x").onclick = closeSheet;
+  $("so_new").onclick = async () => {
+    $("so_new").disabled = true;
+    try { const d = await j("/api/social/register", {method: "POST", headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({pseudo: $("so_ps").value})});
+          saveTok(d); await loadMe(); top(); showCode(d.code, after); }
+    catch (e) { $("so_m").textContent = "⚠ " + e.message; $("so_new").disabled = false; }
+  };
+  $("so_in").onclick = async () => {
+    try { const d = await j("/api/social/login", {method: "POST", headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({code: $("so_code").value})});
+          saveTok(Object.assign(d, {code: $("so_code").value.trim().toUpperCase()})); await loadMe(); top(); closeSheet(); after && after(); }
+    catch (e) { $("so_m").textContent = "⚠ " + e.message; }
+  };
+}
+
+// ---------- publier : photos (redimensionnées ici, sans métadonnées), lieu, adresse, note ----------
+function shrink(file) {                 // re-dessiner l'image enlève l'EXIF (et donc la position GPS)
+  return new Promise((ok, ko) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      c.toBlob(b => b ? ok(b) : ko(new Error("img")), "image/jpeg", 0.85);
+    };
+    img.onerror = () => ko(new Error("img")); img.src = url;
+  });
+}
+let blobs = [], note = 0, dirCache = null;
+async function provsOf(zone) {
+  if (!dirCache) { try { dirCache = await (await fetch(`${API}/api/annuaire?lang=${lang}`)).json(); } catch (e) { dirCache = {contacts: []}; } }
+  return (dirCache.contacts || []).filter(c => c.zone === zone);
+}
+function postForm() {
+  const s = S(); blobs = []; note = 0;
+  sheet(`<h3>${E(s.post)}</h3>
+    <label>${E(s.photos)}<input id="so_f" type="file" accept="image/*" multiple></label><div class="thumbs" id="so_th"></div>
+    <label>${E(s.where)} *<select id="so_z"><option value="">${E(s.choose)}</option>${zones.map(z => `<option>${E(z)}</option>`).join("")}</select></label>
+    <label>${E(s.whereAt)}<select id="so_p"><option value="">${E(s.none)}</option></select></label>
+    <button class="link" id="so_pn">${E(s.notIn)}</button>
+    <div id="so_pr" hidden><label>${E(s.propName)}<input id="so_prop" maxlength="80"></label></div>
+    <label>${E(s.rate)}</label><div class="stars" id="so_st">${[1,2,3,4,5].map(i => `<button type="button" data-n="${i}">☆</button>`).join("")}</div>
+    <label>${E(s.text)}<textarea id="so_t" rows="2" maxlength="500"></textarea></label>
+    <button class="go" id="so_go">${E(s.publish)}</button><div class="msg" id="so_m" role="status"></div>
+    <button class="go ghost" id="so_x">${E(s.cancel)}</button>`);
+  $("so_x").onclick = closeSheet;
+  $("so_f").onchange = async e => {
+    blobs = []; $("so_th").innerHTML = "";
+    for (const f of [...e.target.files].slice(0, 5)) {
+      try { const b = await shrink(f); blobs.push(b); $("so_th").insertAdjacentHTML("beforeend", `<img src="${URL.createObjectURL(b)}" alt="">`); } catch (er) {}
+    }
+  };
+  $("so_z").onchange = async e => {
+    const ps = e.target.value ? await provsOf(e.target.value) : [];
+    $("so_p").innerHTML = `<option value="">${E(s.none)}</option>` + ps.map(c => `<option value="${E(c.id)}">${E(c.name)}</option>`).join("");
+  };
+  $("so_pn").onclick = () => {             // pas dans la liste : nom proposé ici + formulaire « Proposer une adresse » existant
+    $("so_pr").hidden = false; $("so_p").value = ""; $("so_prop").focus();
+  };
+  $("so_st").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return; note = +b.dataset.n === note ? 0 : +b.dataset.n;
+    $("so_st").querySelectorAll("button").forEach((x, i) => x.textContent = i < note ? "★" : "☆");
+  };
+  $("so_go").onclick = async () => {
+    if (!blobs.length) return $("so_m").textContent = "⚠ " + s.photos;
+    if (!$("so_z").value) return $("so_m").textContent = "⚠ " + s.choose;
+    if (note && !$("so_p").value && ($("so_pr").hidden || !$("so_prop").value.trim()))
+      return $("so_m").textContent = "⚠ " + s.rateNeeds;
+    const fd = new FormData();
+    blobs.forEach((b, i) => fd.append("fotos", b, `p${i}.jpg`));
+    fd.append("zone", $("so_z").value); fd.append("texto", $("so_t").value); fd.append("prov", $("so_p").value);
+    const prop = $("so_pr").hidden ? "" : $("so_prop").value.trim(), zv = $("so_z").value;
+    fd.append("propuesta", prop); if (note) fd.append("nota", String(note));
+    $("so_go").disabled = true;
+    try {
+      await j("/api/social/posts", {method: "POST", body: fd});
+      $("so_m").textContent = "✓ " + s.review; $("so_go").hidden = true;
+      if (prop) {                          // l'adresse proposée passe par le formulaire existant (validée à part)
+        setTimeout(() => { closeSheet(); $("so").close(); openDir(); setTimeout(() => {
+          $("propBtn").click(); const n = $("p_nom"), z = $("p_zone"); if (n) n.value = prop; if (z) z.value = zv; }, 300);
+          alert(s.propOpen); }, 1200);
+      }
+    } catch (e) { $("so_m").textContent = "⚠ " + e.message; $("so_go").disabled = false; }
+  };
+}
+$("soAdd").onclick = async () => {
+  if (!zones.length) { try { zones = (await j("/api/social/zones")).zones; } catch (e) {} }
+  if (!me) await loadMe();
+  me ? postForm() : login(postForm);
+};
+})();
+</script>
+<!-- ========== fin Wepa social ========== -->
+
 </body>
 </html>
