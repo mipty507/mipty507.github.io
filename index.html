@@ -511,13 +511,20 @@ function recoRow(items) {            // une recommandation : un bouton par adres
   }
   $("chat").appendChild(r); scrollEnd();
 }
-function dirChip(items) {            // une réponse sur un sujet qui a des contacts : un raccourci vers eux
+function dirChip(items) {            // une réponse sur un sujet qui a des contacts : les adresses, directement
   if (!items || !items.length || $("waBtn").style.display === "none") return;
   const r = document.createElement("div"); r.className = "recos";
-  const b = document.createElement("button"); b.type = "button"; b.textContent = "🧭 " + ctT().more;
-  b.textContent += ` (${items.length})`;
-  b.onclick = () => openDir(items[0].cat, items.map(c => c.id));   // Explorer ouvert sur CES adresses-là
-  r.appendChild(b); $("chat").appendChild(r); scrollEnd();
+  for (const c of items.slice(0, 3)) {             // un bouton par adresse (WhatsApp, site ou carte), comme une recommandation
+    const a = document.createElement("a"); a.href = goLink(c, "reco"); a.target = "_blank"; a.rel = "noopener";
+    a.className = c.via === "wa" ? "wa" : ""; a.innerHTML = `${goIcon(c)}<span>${esc(c.name)}</span>`;
+    r.appendChild(a);
+  }
+  if (items.length > 3) {                          // plus de 3 : le reste dans Explorer, sur ces adresses-là
+    const b = document.createElement("button"); b.type = "button"; b.textContent = `🧭 ${ctT().more} (${items.length})`;
+    b.onclick = () => openDir(items[0].cat, items.map(c => c.id));
+    r.appendChild(b);
+  }
+  $("chat").appendChild(r); scrollEnd();
 }
 $("waBtn").onclick = () => openDir();
 // rubriques : sur ordinateur on ne peut pas « glisser » → flèches ‹ › quand il en reste à voir, et la molette fait défiler
