@@ -147,7 +147,14 @@
   #dir .tools { display: flex; gap: 8px; margin: 0 16px 10px; }
   #dir .search { flex: 1; min-width: 0; border: 2px solid var(--ink); border-radius: 999px; padding: 8px 14px; font: 15px Figtree, sans-serif; background: #fff; }
   #dir .luck { flex: none; border: 2px solid var(--ink); border-radius: 999px; background: #fff; padding: 0 12px; font: 800 13px Figtree, sans-serif; cursor: pointer; box-shadow: 2px 2px 0 var(--ink); }
-  #dir .list { max-height: 56vh; overflow-y: auto; padding: 2px 16px 16px; display: grid; gap: 10px; }
+  #dir .list { max-height: 56vh; overflow-y: auto; padding: 2px 16px 16px; display: grid; gap: 10px; align-content: start; }
+  #dir[open] { display: flex; flex-direction: column; max-height: 92vh; overflow: hidden; }   /* une seule barre de défilement : la liste */
+  #dir[open] .list { flex: 1 1 auto; min-height: 0; max-height: none; }
+  #dir .catwrap { position: relative; flex: none; }
+  #dir .cnav { position: absolute; top: 50%; transform: translateY(-60%); z-index: 2; width: 34px; height: 34px; border-radius: 50%;
+               border: 2px solid var(--ink); background: #fff; box-shadow: 2px 2px 0 var(--ink); font: 800 20px/1 Figtree, sans-serif; cursor: pointer; }
+  #dir .cnav.l { left: 4px; } #dir .cnav.r { right: 4px; }
+  #dir .cnav[hidden] { display: none; }
   .crow { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 10px; background: #fff; border: 2px solid var(--ink); border-radius: 16px;
     box-shadow: 3px 3px 0 var(--tile, var(--mango)); }
   .crow.pick { animation: pick .9s ease; }
@@ -233,7 +240,7 @@
 <footer id="foot"></footer>
 <template id="waSvg"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#0b3d1f" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3.9 2.5c.1.2 1.6 2.5 4 3.5 1.5.6 2.1.7 2.8.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3z"/></svg></template><button id="waBtn" type="button"><span class="cmp" aria-hidden="true">🧭</span><span id="waLab">Explorar</span></button>
 </div>
-<dialog id="dir"><form method="dialog"><button aria-label="close">✕</button></form><div class="head"><h3 id="dirT"></h3></div><div class="cats" id="dirC"></div><div class="tools"><input class="search" id="dirQ" autocomplete="off"><button type="button" class="luck" id="dirLuck"></button></div><div class="list" id="dirList"></div><div class="note" id="dirN"></div><div class="propose"><button type="button" id="propBtn"></button></div><div id="propBox" hidden></div></dialog>
+<dialog id="dir"><form method="dialog"><button aria-label="close">✕</button></form><div class="head"><h3 id="dirT"></h3></div><div class="catwrap"><button type="button" class="cnav l" id="dirL" aria-label="previous" hidden>‹</button><div class="cats" id="dirC"></div><button type="button" class="cnav r" id="dirR" aria-label="next" hidden>›</button></div><div class="tools"><input class="search" id="dirQ" autocomplete="off"><button type="button" class="luck" id="dirLuck"></button></div><div class="list" id="dirList"></div><div class="note" id="dirN"></div><div class="propose"><button type="button" id="propBtn"></button></div><div id="propBox" hidden></div></dialog>
 <dialog id="zoom"><form method="dialog"><button aria-label="close">✕</button></form><img id="zimg" alt=""><p id="zcap"></p><a id="zcred" target="_blank" rel="noopener"></a></dialog>
 
 <script>
@@ -460,11 +467,14 @@ function dirDraw() {
     const b = document.createElement("button"); b.type = "button"; b.className = c.id === dirCat ? "on" : "";
     b.style.setProperty("--tile", c.id ? tileOf(c.id) : "#fff");
     b.innerHTML = `<span>${esc(c.icon || "📍")}</span>${esc(c.label)}`;
-    b.onclick = () => { dirCat = c.id; dirDraw(); };
+    b.className = c.id === dirCat && !dirIds ? "on" : "";
+    b.onclick = () => { dirCat = c.id; dirIds = null; dirDraw(); };
     $("dirC").appendChild(b);
   }
+  catNav();
   box.innerHTML = "";
   for (const c of DIR.contacts || []) {
+    if (dirIds && !dirIds.includes(c.id)) continue;
     if (dirCat && c.cat !== dirCat) continue;
     if (q && ![c.title, c.name, c.zone, c.what, c.why].join(" ").toLowerCase().includes(q)) continue;
     const via = c.via || "wa", r = document.createElement("div");
@@ -505,12 +515,30 @@ function dirChip(items) {            // une réponse sur un sujet qui a des cont
   if (!items || !items.length || $("waBtn").style.display === "none") return;
   const r = document.createElement("div"); r.className = "recos";
   const b = document.createElement("button"); b.type = "button"; b.textContent = "🧭 " + ctT().more;
-  b.onclick = () => openDir(items[0].cat);
+  b.textContent += ` (${items.length})`;
+  b.onclick = () => openDir(items[0].cat, items.map(c => c.id));   // Explorer ouvert sur CES adresses-là
   r.appendChild(b); $("chat").appendChild(r); scrollEnd();
 }
 $("waBtn").onclick = () => openDir();
-async function openDir(cat) {
-  if (cat !== undefined) dirCat = cat;
+// rubriques : sur ordinateur on ne peut pas « glisser » → flèches ‹ › quand il en reste à voir, et la molette fait défiler
+function catNav() {
+  const c = $("dirC");
+  requestAnimationFrame(() => {
+    $("dirL").hidden = c.scrollLeft < 4;
+    $("dirR").hidden = c.scrollLeft + c.clientWidth >= c.scrollWidth - 4;
+  });
+}
+$("dirC").addEventListener("scroll", catNav, {passive: true});
+addEventListener("resize", catNav);
+$("dirL").onclick = () => $("dirC").scrollBy({left: -240, behavior: "smooth"});
+$("dirR").onclick = () => $("dirC").scrollBy({left: 240, behavior: "smooth"});
+$("dirC").addEventListener("wheel", e => {
+  if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && $("dirC").scrollWidth > $("dirC").clientWidth) { $("dirC").scrollLeft += e.deltaY; e.preventDefault(); }
+}, {passive: false});
+let dirIds = null;                     // adresses de la réponse : Explorer n'affiche qu'elles (✨ Tout pour revenir)
+async function openDir(cat, ids) {
+  dirIds = ids && ids.length ? ids : null;
+  if (cat !== undefined) dirCat = dirIds ? "" : cat;
   const t = ctT();
   $("dirT").textContent = t.title; $("dirN").textContent = t.note; $("dirQ").placeholder = t.search;
   $("dirList").innerHTML = ""; $("propBtn").textContent = prT().btn; propShow(false); $("dir").showModal();
