@@ -239,6 +239,25 @@
 <script>
 const API = (window.MIPTY_API || "").replace(/\/$/, "");
 const HOTEL = new URLSearchParams(location.search).get("h") || null;
+const QS = new URLSearchParams(location.search);
+let MOI = false;                       // ?moi=1 : ce navigateur est à l'équipe, ses clics ne comptent pas (?moi=0 pour annuler)
+try {
+  if (QS.get("moi") === "1") localStorage.setItem("wepa_moi", "1");
+  if (QS.get("moi") === "0") localStorage.removeItem("wepa_moi");
+  MOI = localStorage.getItem("wepa_moi") === "1";
+} catch (e) {}
+if (QS.get("go") && API) {             // lien envoyé par le bot WhatsApp : le clic est compté, puis WhatsApp s'ouvre
+  document.documentElement.style.visibility = "hidden";
+  location.replace(`${API}/go/${encodeURIComponent(QS.get("go"))}?l=${encodeURIComponent(QS.get("l") || "es")}` +
+                   `&f=${encodeURIComponent(QS.get("f") || "whatsapp")}&s=${encodeURIComponent(QS.get("s") || "")}${MOI ? "&x=1" : ""}`);
+}
+if (QS.has("moi")) addEventListener("DOMContentLoaded", () => {
+  const d = document.createElement("div");
+  d.textContent = MOI ? "✔ Tes clics sur ce navigateur ne sont plus comptés." : "✔ Tes clics sur ce navigateur sont de nouveau comptés.";
+  d.style.cssText = "position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:9999;background:#1f7a4d;color:#fff;" +
+                    "padding:10px 16px;border-radius:10px;font:15px system-ui,sans-serif;box-shadow:0 2px 8px #0004";
+  document.body.appendChild(d); setTimeout(() => d.remove(), 6000);
+});
 let saved = ""; try { saved = localStorage.getItem("mipty_lang") || ""; } catch (e) {}
 const L = saved || (navigator.language || "es").slice(0, 2);
 let lang = ["es", "en", "fr"].includes(L) ? L : "en";
@@ -470,7 +489,7 @@ $("dirLuck").onclick = () => {             // une idée au hasard dans la rubriq
   r.scrollIntoView({behavior: "smooth", block: "center"}); void r.offsetWidth; r.classList.add("pick");
 };
 $("dirQ").oninput = () => DIR && dirDraw();
-function goLink(c, from) { return `${API}/go/${encodeURIComponent(c.id)}?l=${lang}&f=${from}&s=${encodeURIComponent(session || "")}`; }
+function goLink(c, from) { return `${API}/go/${encodeURIComponent(c.id)}?l=${lang}&f=${from}&s=${encodeURIComponent(session || "")}${MOI ? "&x=1" : ""}`; }
 function goIcon(c) { return c.via === "web" ? "🌐" : c.via === "map" ? "📍" : WA_SVG; }
 function recoRow(items) {            // une recommandation : un bouton par adresse (WhatsApp, site ou carte)
   if (!items || !items.length) return;
