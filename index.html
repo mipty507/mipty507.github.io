@@ -604,14 +604,14 @@ start();
 <style>
   /* Explorer et Photos : deux petites icônes rondes et discrètes (le libellé reste pour l'info-bulle et les lecteurs d'écran) */
   #waBtn, #soBtn { position: absolute; right: 12px; z-index: 5; width: 40px; height: 40px; padding: 0; display: grid; place-items: center;
-           background: rgba(255,255,255,.82); color: var(--ink); border: 1.5px solid rgba(15,27,45,.35); border-radius: 50%;
-           font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.15); opacity: .85;
-           -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); transition: opacity .15s, transform .15s; }
+           background: none; color: var(--ink); border: 0; border-radius: 50%;
+           font-size: 22px; line-height: 1; cursor: pointer; box-shadow: none; opacity: .8;
+           filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.35)); transition: opacity .15s, transform .15s; }
   #waBtn:hover, #soBtn:hover, #waBtn:focus-visible, #soBtn:focus-visible { opacity: 1; }
   #waBtn:active, #soBtn:active { transform: scale(.92); box-shadow: none; }
   #waBtn { bottom: 164px; } body.chatting #waBtn { bottom: 108px; }
-  #soBtn { bottom: 212px; } body.chatting #soBtn { bottom: 156px; }
-  #waBtn .cmp { animation: none; font-size: 20px; }
+  #soBtn { bottom: 204px; } body.chatting #soBtn { bottom: 148px; }
+  #waBtn .cmp { animation: none; font-size: 27px; }
   #waLab, #soLab { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   #so { width: 100vw; max-width: 560px; height: 100dvh; max-height: 100dvh; margin: auto; padding: 0; border: 0; background: #000; color: #fff; }
   @media (min-width: 860px) { #so { height: 92dvh; border-radius: 22px; } }
@@ -721,6 +721,9 @@ const lab = () => {                    // info-bulles ; la boussole d'Explorer d
   const c = document.querySelector("#waBtn .cmp"); if (c) c.textContent = "👓";
   const w = $("waLab"); if (w) $("waBtn").title = w.textContent;
 };
+// dans le cadre de Wepa, juste au-dessus des lunettes (sinon, sur ordinateur, il partait au bord de l'écran)
+{ const app = document.querySelector(".app"), wa = $("waBtn");
+  if (app) (wa && wa.parentNode === app) ? app.insertBefore($("soBtn"), wa) : app.appendChild($("soBtn")); }
 lab(); document.querySelectorAll("#langs button").forEach(b => b.addEventListener("click", () => setTimeout(lab, 0)));
 if (typeof HOTEL !== "undefined" && HOTEL) $("soBtn").style.display = "none";      // page d'un hôtel : pas de fil social
 
