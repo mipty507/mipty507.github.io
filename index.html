@@ -394,11 +394,11 @@ function photoRow(photos) {
 // ---------- les contacts WhatsApp : bouton flottant + panneau par rubrique ----------
 const CT = {
   es: {btn: "Explorar", more: "Ver dónde reservar", title: "¿Qué hacemos, fren?", all: "Todo", search: "Buscar: San Blas, buceo, Boquete…", partner: "Socio", page: "Su página", none: "Nada por aquí… todavía. 🦥", luck: "🎲 ¡Wepa! Sorpréndeme", wa: "Escribir", web: "Web", map: "Mapa",
-       note: "Números publicados por los propios negocios (sin WhatsApp, el botón abre su web o el mapa). Wepa no cobra ni garantiza el servicio: confirma precio y condiciones con ellos."},
+       note: "Números publicados por los propios negocios (sin WhatsApp, el botón abre su web o el mapa). Los ⭐ Socio trabajan con Wepa y van primero; los demás no nos pagan nada. Wepa no garantiza el servicio: confirma precio y condiciones con ellos."},
   en: {btn: "Explore", more: "See where to book", title: "What's the plan?", all: "All", search: "Search: San Blas, diving, Boquete…", partner: "Partner", page: "Their page", none: "Nothing here… yet. 🦥", luck: "🎲 ¡Wepa! Surprise me", wa: "Message", web: "Website", map: "Map",
-       note: "Numbers published by the businesses themselves (no WhatsApp: the button opens their website or the map). Wepa takes no fee and doesn't guarantee the service: confirm price and terms with them."},
+       note: "Numbers published by the businesses themselves (no WhatsApp: the button opens their website or the map). ⭐ Partners work with Wepa and come first; the others pay us nothing. Wepa doesn't guarantee the service: confirm price and terms with them."},
   fr: {btn: "Explorer", more: "Voir où réserver", title: "On fait quoi ?", all: "Tout", search: "Chercher : San Blas, plongée, Boquete…", partner: "Partenaire", page: "Sa page", none: "Rien par ici… pour l'instant. 🦥", luck: "🎲 ¡Wepa! Surprends-moi", wa: "Écrire", web: "Site", map: "Carte",
-       note: "Numéros publiés par les établissements eux-mêmes (sans WhatsApp, le bouton ouvre leur site ou la carte). Wepa ne prend rien et ne garantit pas le service : confirme prix et conditions avec eux."},
+       note: "Numéros publiés par les établissements eux-mêmes (sans WhatsApp, le bouton ouvre leur site ou la carte). Les ⭐ Socio travaillent avec Wepa et passent en premier ; les autres ne nous paient rien. Wepa ne garantit pas le service : confirme prix et conditions avec eux."},
 };
 const PR = {
   es: {btn: "➕ ¿Falta un lugar? Propónlo", title: "Proponer un lugar", who: "Soy…", owner: "el dueño", client: "un cliente",
@@ -1019,6 +1019,20 @@ $("soAdd").onclick = async () => {
   .recos a.gold { box-shadow: 0 0 0 2px #e2b23a, 3px 3px 0 var(--ink); }
   .spanel { margin: 6px 0 12px; animation: spop .45s cubic-bezier(.2,1.4,.4,1) both; }
   @keyframes spop { from { transform: scale(.9) translateY(8px); opacity: 0; } }
+  .sgal { position: relative; margin: 0 0 10px; border: 2px solid var(--ink); border-radius: 18px; overflow: hidden; box-shadow: 4px 4px 0 var(--ink); background: #000; }
+  .sgal .tr { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .sgal .tr::-webkit-scrollbar { display: none; }
+  .sgal img { flex: 0 0 100%; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; scroll-snap-align: center; user-select: none; -webkit-user-drag: none; }
+  .sgal .dots { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 6px; }
+  .sgal .dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.5); transition: .2s; cursor: pointer; }
+  .sgal .dots i.on { background: #fff; transform: scale(1.3); }
+  .sgal .cnt { position: absolute; right: 10px; top: 10px; font: 700 12px Figtree, sans-serif; color: #fff; background: rgba(0,0,0,.5); padding: 4px 8px; border-radius: 99px; }
+  .sgal .hrt { position: absolute; left: 50%; top: 45%; font-size: 90px; transform: translate(-50%, -50%) scale(0); opacity: 0; pointer-events: none; filter: drop-shadow(0 4px 10px rgba(0,0,0,.4)); }
+  .sgal .hrt.go { animation: hrt .9s ease both; }
+  @keyframes hrt { 15% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; } 30% { transform: translate(-50%, -50%) scale(.95); } 70% { opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+  .sgal .nv { position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(255,255,255,.85); font: 800 18px/1 Figtree; cursor: pointer; }
+  .sgal .nv.l { left: 8px; } .sgal .nv.r { right: 8px; }
+  @media (hover: none) { .sgal .nv { display: none; } }
   .stours { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 10px; scrollbar-width: none; }
   .stour { flex: 0 0 72%; max-width: 260px; scroll-snap-align: start; border: 2px solid var(--ink); border-radius: 16px; overflow: hidden;
            background: #fff; box-shadow: 4px 4px 0 var(--ink); display: flex; flex-direction: column; }
@@ -1095,13 +1109,32 @@ $("soAdd").onclick = async () => {
                 fr: `Assistant automatique de ${h.name}, partenaire de Wepa. Infos indicatives : confirme prix et horaires avec ${h.name}.`};
     $("foot").textContent = ((h.contact && h.contact[l]) ? h.contact[l] + " · " : "") + (ft[l] || ft.es);
     const p = document.createElement("div"); p.className = "spanel";
-    p.innerHTML = `<div class="stours">${(h.tours || []).map((x, i) => `<div class="stour">
+    const ph = h.photos || [];
+    p.innerHTML = (ph.length ? `<div class="sgal"><div class="tr">${ph.map(x => `<img src="${esc(media(x))}" alt="" loading="lazy">`).join("")}</div>
+        <span class="cnt">1/${ph.length}</span><div class="dots">${ph.map((_, i) => `<i data-k="${i}"${i ? "" : ' class="on"'}></i>`).join("")}</div>
+        <button type="button" class="nv l" aria-label="prev">‹</button><button type="button" class="nv r" aria-label="next">›</button><span class="hrt">❤️</span></div>` : "")
+      + `<div class="stours">${(h.tours || []).map((x, i) => `<div class="stour">
         <div class="ph" style="background-image:url('${esc(media(x.photo || h.logo || ""))}')"><b>${esc(x.name[l] || "")}</b></div>
         <div class="bd">${x.dur ? `<i>⏱ ${esc(x.dur)}</i>` : ""}${x.price ? `<i>💲 ${esc(x.price)}</i>` : ""}<button type="button" data-i="${i}">${esc(t.ask)}</button></div></div>`).join("")}</div>
       <div class="sact">${h.wa ? `<a class="wa" href="${esc(goLink({id: h.wa}, "socio"))}" target="_blank" rel="noopener">📲 ${esc(t.wa)}</a>` : `<span class="soon">📲 ${esc(t.soon)}</span>`}
         <a class="back" href="${esc(location.pathname)}">${esc(t.back)}</a></div>`;
     p.querySelectorAll(".stour button").forEach(b => b.onclick = () => { evt("tour"); ask((h.tours[+b.dataset.i].ask || {})[lang] || ""); });
     p.querySelector(".back").onclick = () => evt("retour");
+    const g = p.querySelector(".sgal");
+    if (g) {                                           // carrousel façon Instagram : glisser, points, double appui = ❤️
+      const tr = g.querySelector(".tr"), dots = [...g.querySelectorAll(".dots i")], cnt = g.querySelector(".cnt");
+      const cur = () => Math.round(tr.scrollLeft / tr.clientWidth);
+      const go = k => tr.scrollTo({left: Math.max(0, Math.min(dots.length - 1, k)) * tr.clientWidth, behavior: "smooth"});
+      let seen = new Set([0]);
+      tr.addEventListener("scroll", () => { const k = cur(); dots.forEach((d, i) => d.classList.toggle("on", i === k));
+        cnt.textContent = `${k + 1}/${dots.length}`; if (!seen.has(k)) { seen.add(k); if (seen.size === 2) evt("story"); } }, {passive: true});
+      dots.forEach(d => d.onclick = () => go(+d.dataset.k));
+      g.querySelector(".nv.l").onclick = () => go(cur() - 1); g.querySelector(".nv.r").onclick = () => go(cur() + 1);
+      let last = 0;
+      const heart = () => { const hr = g.querySelector(".hrt"); hr.classList.remove("go"); void hr.offsetWidth; hr.classList.add("go"); };
+      tr.addEventListener("dblclick", heart);
+      tr.addEventListener("touchend", () => { const n = Date.now(); if (n - last < 300) heart(); last = n; });
+    }
     $("chat").appendChild(p);
   };
   // ---- stories plein écran : barres, appui gauche/droite, défilement tout seul, glisser vers le bas pour fermer
@@ -1122,8 +1155,15 @@ $("soAdd").onclick = async () => {
   }
   function closeStory() { clearTimeout(stimer); $("story").classList.remove("on"); }
   $("stX").onclick = closeStory; $("stL").onclick = () => show_(si - 1); $("stR").onclick = () => show_(si + 1);
-  $("story").addEventListener("touchstart", e => { y0 = e.touches[0].clientY; }, {passive: true});
-  $("story").addEventListener("touchend", e => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 80) closeStory(); y0 = null; });
+  let x0 = null;
+  $("story").addEventListener("touchstart", e => { y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; }, {passive: true});
+  $("story").addEventListener("touchend", e => {                // glisser : ← → change de photo, ↓ ferme
+    if (y0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    if (dy > 80 && Math.abs(dy) > Math.abs(dx)) closeStory();
+    else if (Math.abs(dx) > 50) show_(si + (dx < 0 ? 1 : -1));
+    y0 = x0 = null;
+  });
   addEventListener("keydown", e => { if (!$("story").classList.contains("on")) return;
     if (e.key === "Escape") closeStory(); if (e.key === "ArrowRight") show_(si + 1); if (e.key === "ArrowLeft") show_(si - 1); });
   // ---- la page Wepa : un ⭐ discret qui ouvre la rangée des socios (ronds façon stories)
