@@ -343,6 +343,7 @@ function applyLang(l) {   // change l'interface ; le bot répond dans la langue 
   if (!started) {
     $("chat").innerHTML = "";
     bubble("b", md((HOTEL_INFO && HOTEL_INFO.welcome && HOTEL_INFO.welcome[l]) || T.hello));
+    if (HOTEL_INFO && HOTEL_INFO.kind === "socio" && window.socioPanel) socioPanel(l);   // tours, contact, retour
   }
   loadShow();
 }
@@ -392,11 +393,11 @@ function photoRow(photos) {
 
 // ---------- les contacts WhatsApp : bouton flottant + panneau par rubrique ----------
 const CT = {
-  es: {btn: "Explorar", more: "Ver dónde reservar", title: "¿Qué hacemos, fren?", all: "Todo", search: "Buscar: San Blas, buceo, Boquete…", partner: "Socio", none: "Nada por aquí… todavía. 🦥", luck: "🎲 ¡Wepa! Sorpréndeme", wa: "Escribir", web: "Web", map: "Mapa",
+  es: {btn: "Explorar", more: "Ver dónde reservar", title: "¿Qué hacemos, fren?", all: "Todo", search: "Buscar: San Blas, buceo, Boquete…", partner: "Socio", page: "Su página", none: "Nada por aquí… todavía. 🦥", luck: "🎲 ¡Wepa! Sorpréndeme", wa: "Escribir", web: "Web", map: "Mapa",
        note: "Números publicados por los propios negocios (sin WhatsApp, el botón abre su web o el mapa). Wepa no cobra ni garantiza el servicio: confirma precio y condiciones con ellos."},
-  en: {btn: "Explore", more: "See where to book", title: "What's the plan?", all: "All", search: "Search: San Blas, diving, Boquete…", partner: "Partner", none: "Nothing here… yet. 🦥", luck: "🎲 ¡Wepa! Surprise me", wa: "Message", web: "Website", map: "Map",
+  en: {btn: "Explore", more: "See where to book", title: "What's the plan?", all: "All", search: "Search: San Blas, diving, Boquete…", partner: "Partner", page: "Their page", none: "Nothing here… yet. 🦥", luck: "🎲 ¡Wepa! Surprise me", wa: "Message", web: "Website", map: "Map",
        note: "Numbers published by the businesses themselves (no WhatsApp: the button opens their website or the map). Wepa takes no fee and doesn't guarantee the service: confirm price and terms with them."},
-  fr: {btn: "Explorer", more: "Voir où réserver", title: "On fait quoi ?", all: "Tout", search: "Chercher : San Blas, plongée, Boquete…", partner: "Partenaire", none: "Rien par ici… pour l'instant. 🦥", luck: "🎲 ¡Wepa! Surprends-moi", wa: "Écrire", web: "Site", map: "Carte",
+  fr: {btn: "Explorer", more: "Voir où réserver", title: "On fait quoi ?", all: "Tout", search: "Chercher : San Blas, plongée, Boquete…", partner: "Partenaire", page: "Sa page", none: "Rien par ici… pour l'instant. 🦥", luck: "🎲 ¡Wepa! Surprends-moi", wa: "Écrire", web: "Site", map: "Carte",
        note: "Numéros publiés par les établissements eux-mêmes (sans WhatsApp, le bouton ouvre leur site ou la carte). Wepa ne prend rien et ne garantit pas le service : confirme prix et conditions avec eux."},
 };
 const PR = {
@@ -478,14 +479,14 @@ function dirDraw() {
     if (dirCat && c.cat !== dirCat) continue;
     if (q && ![c.title, c.name, c.zone, c.what, c.why].join(" ").toLowerCase().includes(q)) continue;
     const via = c.via || "wa", r = document.createElement("div");
-    r.className = "crow"; r.style.setProperty("--tile", tileOf(c.cat));
+    r.className = "crow" + (c.partner ? " gold" : ""); r.style.setProperty("--tile", tileOf(c.cat));
     const chips = [c.zone && "📍 " + c.zone, c.tier && "$".repeat(c.tier), c.rating && "⭐ " + c.rating].filter(Boolean);
     const stay = c.cat === "dormir";                // un hôtel : son nom en titre (le titre « Dormir en … » se répète)
     r.innerHTML = `<div class="ic">${esc(icon[c.cat] || "📍")}</div>
       <div class="tx"><b>${esc(stay ? c.name : c.title)}${c.partner ? `<span class="tag">${esc(t.partner)}</span>` : ""}</b>
       <small>${stay ? esc(c.why || "") : esc(c.name) + (c.why ? " — " + esc(c.why) : "")}</small>
       ${c.price ? `<small>💲 ${esc(c.price)}</small>` : ""}${c.hours ? `<small>🕘 ${esc(c.hours)}</small>` : ""}
-      <div class="chips">${chips.map(x => `<i>${esc(x)}</i>`).join("")}</div></div>
+      <div class="chips">${chips.map(x => `<i>${esc(x)}</i>`).join("")}${c.page ? `<a class="sp" href="?h=${encodeURIComponent(c.page)}">✨ ${esc(t.page)}</a>` : ""}</div></div>
       <a class="go ${esc(via)}" href="${esc(goLink(c, "annuaire"))}" target="_blank" rel="noopener" aria-label="${esc(c.name)}">${via === "wa" ? WA_SVG : `<span class="e">${goIcon(c)}</span>`}${esc(t[via] || "")}</a>`;
     box.appendChild(r);
   }
@@ -506,7 +507,7 @@ function recoRow(items) {            // une recommandation : un bouton par adres
   const r = document.createElement("div"); r.className = "recos";
   for (const c of items) {
     const a = document.createElement("a"); a.href = goLink(c, "reco"); a.target = "_blank"; a.rel = "noopener";
-    a.className = c.via === "wa" ? "wa" : ""; a.innerHTML = `${goIcon(c)}<span>${esc(c.name)}</span>`;
+    a.className = (c.via === "wa" ? "wa" : "") + (c.partner ? " gold" : ""); a.innerHTML = `${goIcon(c)}<span>${c.partner ? "⭐ " : ""}${esc(c.name)}</span>`;
     r.appendChild(a);
   }
   $("chat").appendChild(r); scrollEnd();
@@ -516,7 +517,7 @@ function dirChip(items) {            // une réponse sur un sujet qui a des cont
   const r = document.createElement("div"); r.className = "recos";
   for (const c of items.slice(0, 3)) {             // un bouton par adresse (WhatsApp, site ou carte), comme une recommandation
     const a = document.createElement("a"); a.href = goLink(c, "reco"); a.target = "_blank"; a.rel = "noopener";
-    a.className = c.via === "wa" ? "wa" : ""; a.innerHTML = `${goIcon(c)}<span>${esc(c.name)}</span>`;
+    a.className = (c.via === "wa" ? "wa" : "") + (c.partner ? " gold" : ""); a.innerHTML = `${goIcon(c)}<span>${c.partner ? "⭐ " : ""}${esc(c.name)}</span>`;
     r.appendChild(a);
   }
   if (items.length > 3) {                          // plus de 3 : le reste dans Explorer, sur ces adresses-là
@@ -603,6 +604,12 @@ $("f").onsubmit = e => { e.preventDefault(); ask($("q").value); };
 let show = [], showIdx = 0, showTimer = null, showLang = null;
 async function loadShow() {
   if (showLang === lang) return; showLang = lang;
+  if (HOTEL_INFO && HOTEL_INFO.photos && HOTEL_INFO.photos.length) {   // page socio : ses photos, qui défilent vite
+    $("win").querySelector(".empty")?.remove(); clearInterval(showTimer);
+    show = HOTEL_INFO.photos.map(src => ({src, caption: HOTEL_INFO.name, credit: "", page: ""})); step();
+    showTimer = setInterval(step, 4000);
+    return;
+  }
   if (HOTEL_INFO && HOTEL_INFO.photo) {       // la page d'un hôtel : sa photo, fixe, en bandeau et en fond
     $("win").querySelector(".empty")?.remove(); clearInterval(showTimer);
     show = [{src: HOTEL_INFO.photo, caption: HOTEL_INFO.name, credit: "", page: ""}]; step();
@@ -631,7 +638,7 @@ function step() {
   swap($("win"), media(p.src), p.caption);
   $("cap").innerHTML = `<span>${esc(p.caption)}</span>` + (p.credit ? `<a href="${esc(p.page)}" target="_blank" rel="noopener">📷 ${esc(p.credit)}</a>` : "");
   if (getComputedStyle($("bg")).display !== "none") swap($("bg"), media(p.src), "");
-  swap($("avpic"), media(p.src), "");
+  if (!(HOTEL_INFO && HOTEL_INFO.kind === "socio")) swap($("avpic"), media(p.src), "");   // un socio garde son logo
 }
 
 async function start() {
@@ -645,6 +652,7 @@ async function start() {
         document.documentElement.style.setProperty("--c", h.color || "#0b4fa8");
         document.querySelector('meta[name="theme-color"]').content = h.color || "#0b4fa8";
         HOTEL_INFO = h;
+        if (h.kind === "socio" && window.socioInit) socioInit(h);        // logo, badge doré, stories
         if (h.explore) $("waBtn").style.display = "";   // l'hôtel a choisi d'afficher Explorar (sans les autres hôtels)
       }
     } catch (e) { console.error("miPTY: API injoignable", API, e); }
@@ -990,6 +998,151 @@ $("soAdd").onclick = async () => {
 })();
 </script>
 <!-- ========== fin Wepa social ========== -->
+
+<!-- ========== Wepa socios : badge doré, page socio façon Instagram, rangée ⭐ (bloc ajouté) ========== -->
+<style>
+  .av .sbadge { position: absolute; right: -4px; bottom: -4px; z-index: 3; margin: 0; }
+  body.socio #name { font-size: clamp(17px, 5.4vw, 24px) !important; white-space: normal; line-height: 1.05; }
+  body.socio #avpic img { opacity: 1 !important; }
+  .sbadge { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-left: 6px; vertical-align: middle;
+            border-radius: 50%; background: linear-gradient(135deg, #ffe58a, #d4a017); color: #3b2a00; font-size: 12px;
+            box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(0,0,0,.3); }
+  body.socio #avpic img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  body.socio .av .ring { background: conic-gradient(#ffe58a, #d4a017, #ff7a59, #c13584, #ffe58a) !important; }
+  body.socio #win { cursor: pointer; }
+  body.socio #win::after { content: "▶ stories"; position: absolute; left: 12px; top: 10px; z-index: 3; font: 700 12px/1 Figtree, sans-serif;
+            color: #fff; background: rgba(0,0,0,.45); padding: 5px 9px; border-radius: 99px; letter-spacing: .3px; }
+  .crow.gold { box-shadow: 0 0 0 2px #e2b23a, 4px 4px 0 var(--ink); }
+  .crow.gold .ic { position: relative; } .crow.gold .ic::after { content: "⭐"; position: absolute; right: -6px; top: -6px; font-size: 13px; }
+  .crow .sp { display: inline-block; margin: 4px 0 0; padding: 3px 9px; border-radius: 99px; font: 700 12px Figtree, sans-serif;
+              background: linear-gradient(135deg, #ffe58a, #f2b33d); color: #3b2a00; text-decoration: none; border: 1.5px solid var(--ink); }
+  .recos a.gold { box-shadow: 0 0 0 2px #e2b23a, 3px 3px 0 var(--ink); }
+  .spanel { margin: 6px 0 12px; animation: spop .45s cubic-bezier(.2,1.4,.4,1) both; }
+  @keyframes spop { from { transform: scale(.9) translateY(8px); opacity: 0; } }
+  .stours { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 10px; scrollbar-width: none; }
+  .stour { flex: 0 0 72%; max-width: 260px; scroll-snap-align: start; border: 2px solid var(--ink); border-radius: 16px; overflow: hidden;
+           background: #fff; box-shadow: 4px 4px 0 var(--ink); display: flex; flex-direction: column; }
+  .stour .ph { height: 130px; background: #222 center/cover no-repeat; position: relative; }
+  .stour .ph b { position: absolute; left: 10px; bottom: 8px; right: 10px; color: #fff; font: 800 17px/1.15 Figtree, sans-serif; text-shadow: 0 1px 4px #000; }
+  .stour .bd { padding: 8px 10px 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .stour .bd i { font-style: normal; font-size: 12px; padding: 2px 8px; border-radius: 99px; background: #f3f0e6; border: 1px solid #ddd; }
+  .stour button { margin-left: auto; font: 700 13px Figtree, sans-serif; padding: 6px 11px; border-radius: 99px; border: 2px solid var(--ink);
+                  background: var(--c, #0b4fa8); color: #fff; cursor: pointer; }
+  .sact { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .sact a, .sact span { font: 700 14px Figtree, sans-serif; padding: 9px 14px; border-radius: 99px; border: 2px solid var(--ink); text-decoration: none; }
+  .sact .wa { background: #25d366; color: #0b3d1f; box-shadow: 3px 3px 0 var(--ink); }
+  .sact .soon { background: linear-gradient(135deg, #ffe58a, #f2b33d); color: #3b2a00; }
+  .sact .back { background: #fff; color: var(--ink); }
+  #story { position: fixed; inset: 0; z-index: 60; background: #000; display: none; touch-action: none; }
+  #story.on { display: block; animation: sfade .25s both; } @keyframes sfade { from { opacity: 0; } }
+  #story img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  #story .bars { position: absolute; left: 10px; right: 10px; top: 10px; display: flex; gap: 4px; z-index: 2; }
+  #story .bars i { flex: 1; height: 3px; background: rgba(255,255,255,.35); border-radius: 3px; overflow: hidden; }
+  #story .bars i b { display: block; height: 100%; width: 0; background: #fff; }
+  #story .hd { position: absolute; left: 12px; top: 22px; z-index: 2; display: flex; align-items: center; gap: 8px; color: #fff; font: 700 14px Figtree, sans-serif; }
+  #story .hd img { position: static; width: 32px; height: 32px; border-radius: 50%; border: 2px solid #ffe58a; object-fit: cover; }
+  #story .x { position: absolute; right: 10px; top: 20px; z-index: 3; background: none; border: 0; color: #fff; font-size: 28px; cursor: pointer; }
+  #story .zl, #story .zr { position: absolute; top: 0; bottom: 0; width: 40%; z-index: 1; } #story .zl { left: 0; } #story .zr { right: 0; }
+  #stBtn { position: absolute; right: 12px; bottom: 244px; z-index: 5; width: 40px; height: 40px; padding: 0; display: grid; place-items: center;
+           background: none; border: 0; border-radius: 50%; font-size: 24px; cursor: pointer; opacity: .9;
+           filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.35)); animation: stw 3.5s ease-in-out infinite; }
+  body.chatting #stBtn { bottom: 188px; }
+  @keyframes stw { 0%, 88%, 100% { transform: none; } 92% { transform: rotate(-14deg) scale(1.12); } 96% { transform: rotate(10deg) scale(1.08); } }
+  @media (prefers-reduced-motion: reduce) { #stBtn, .spanel, #story.on { animation: none; } }
+  #stSheet { border: 3px solid var(--ink); border-radius: 22px; padding: 0; max-width: 520px; width: 94vw; box-shadow: 6px 6px 0 var(--ink); }
+  #stSheet::backdrop { background: rgba(0,0,0,.45); }
+  #stSheet h2 { margin: 16px 18px 6px; font: 800 22px Figtree, sans-serif; }
+  #stSheet p { margin: 0 18px 10px; font-size: 14px; color: #555; }
+  #stList { display: flex; gap: 14px; overflow-x: auto; padding: 8px 18px 18px; scrollbar-width: none; }
+  #stList a { flex: 0 0 84px; text-align: center; text-decoration: none; color: var(--ink); font: 700 12px/1.2 Figtree, sans-serif; }
+  #stList .rg { width: 76px; height: 76px; margin: 0 auto 6px; border-radius: 50%; padding: 3px;
+                background: conic-gradient(#ffe58a, #d4a017, #ff7a59, #c13584, #ffe58a); }
+  #stList .rg img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid #fff; background: #111; }
+  #stList small { display: block; font-weight: 400; color: #777; }
+  #stSheet .x { position: absolute; right: 12px; top: 10px; background: none; border: 0; font-size: 24px; cursor: pointer; }
+</style>
+<div id="story" role="dialog" aria-modal="true" aria-label="stories"><div class="bars" id="stBars"></div>
+  <div class="hd"><img id="stLogo" alt=""><span id="stName"></span></div><button class="x" id="stX" aria-label="close">×</button>
+  <img id="stImg" alt=""><div class="zl" id="stL"></div><div class="zr" id="stR"></div></div>
+<dialog id="stSheet"><button class="x" id="stSx" aria-label="close">×</button><h2>⭐ <span id="stTitle"></span></h2><p id="stSub"></p><div id="stList"></div></dialog>
+<script>
+(() => {
+  const L = {es: {soon: "WhatsApp muy pronto ✨", ask: "Preguntar", back: "← Wepa", wa: "Escribir por WhatsApp", title: "Socios de Wepa",
+                  sub: "Negocios locales que trabajan con Wepa. Toca uno para ver sus fotos y tours.", star: "Socios"},
+             en: {soon: "WhatsApp coming soon ✨", ask: "Ask", back: "← Wepa", wa: "Message on WhatsApp", title: "Wepa partners",
+                  sub: "Local businesses working with Wepa. Tap one to see their photos and tours.", star: "Partners"},
+             fr: {soon: "WhatsApp bientôt ✨", ask: "Demander", back: "← Wepa", wa: "Écrire sur WhatsApp", title: "Partenaires de Wepa",
+                  sub: "Des commerces locaux qui travaillent avec Wepa. Touche-en un pour voir ses photos et ses tours.", star: "Partenaires"}};
+  const tx = () => L[lang] || L.es;
+  const evt = e => { if (HOTEL) fetch(`${API}/api/socio/${encodeURIComponent(HOTEL)}/evt?e=${e}&s=${encodeURIComponent(session || "")}${typeof MOI !== "undefined" && MOI ? "&x=1" : ""}`).catch(() => {}); };
+  let inited = false;
+  window.socioInit = h => {
+    if (inited) return; inited = true;
+    document.body.classList.add("socio");
+    if (h.logo) $("avpic").innerHTML = `<img class="on" src="${esc(media(h.logo))}" alt="">`;
+    $("name").textContent = h.name;
+    const bd = document.createElement("span"); bd.className = "sbadge"; bd.title = "Socio Wepa"; bd.textContent = "⭐";
+    document.querySelector(".av").appendChild(bd);                       // pastille dorée sur le logo
+    $("win").onclick = () => openStory(0);
+    $("avpic").style.cursor = "pointer"; $("avpic").onclick = () => openStory(0);
+    evt("vue");
+  };
+  window.socioPanel = l => {
+    const h = HOTEL_INFO, t = L[l] || L.es;
+    if (h.tagline && h.tagline[l]) $("sub").textContent = h.tagline[l];
+    const ft = {es: `Asistente automático de ${h.name}, socio de Wepa. Información indicativa: confirma precios y horarios con ${h.name}.`,
+                en: `Automated assistant for ${h.name}, a Wepa partner. Information is indicative: confirm prices and times with ${h.name}.`,
+                fr: `Assistant automatique de ${h.name}, partenaire de Wepa. Infos indicatives : confirme prix et horaires avec ${h.name}.`};
+    $("foot").textContent = ((h.contact && h.contact[l]) ? h.contact[l] + " · " : "") + (ft[l] || ft.es);
+    const p = document.createElement("div"); p.className = "spanel";
+    p.innerHTML = `<div class="stours">${(h.tours || []).map((x, i) => `<div class="stour">
+        <div class="ph" style="background-image:url('${esc(media(x.photo || h.logo || ""))}')"><b>${esc(x.name[l] || "")}</b></div>
+        <div class="bd">${x.dur ? `<i>⏱ ${esc(x.dur)}</i>` : ""}${x.price ? `<i>💲 ${esc(x.price)}</i>` : ""}<button type="button" data-i="${i}">${esc(t.ask)}</button></div></div>`).join("")}</div>
+      <div class="sact">${h.wa ? `<a class="wa" href="${esc(goLink({id: h.wa}, "socio"))}" target="_blank" rel="noopener">📲 ${esc(t.wa)}</a>` : `<span class="soon">📲 ${esc(t.soon)}</span>`}
+        <a class="back" href="${esc(location.pathname)}">${esc(t.back)}</a></div>`;
+    p.querySelectorAll(".stour button").forEach(b => b.onclick = () => { evt("tour"); ask((h.tours[+b.dataset.i].ask || {})[lang] || ""); });
+    p.querySelector(".back").onclick = () => evt("retour");
+    $("chat").appendChild(p);
+  };
+  // ---- stories plein écran : barres, appui gauche/droite, défilement tout seul, glisser vers le bas pour fermer
+  let si = 0, stimer = null, y0 = null;
+  function openStory(i) {
+    const ph = (HOTEL_INFO && HOTEL_INFO.photos) || []; if (!ph.length) return;
+    evt("story");
+    $("stLogo").src = media(HOTEL_INFO.logo || ph[0]); $("stName").textContent = HOTEL_INFO.name;
+    $("stBars").innerHTML = ph.map(() => "<i><b></b></i>").join("");
+    $("story").classList.add("on"); show_(i);
+  }
+  function show_(i) {
+    const ph = HOTEL_INFO.photos; if (i < 0) i = 0; if (i >= ph.length) return closeStory();
+    si = i; $("stImg").src = media(ph[i]);
+    [...$("stBars").children].forEach((b, k) => { const f = b.firstChild; f.style.transition = "none"; f.style.width = k < i ? "100%" : "0"; });
+    requestAnimationFrame(() => requestAnimationFrame(() => { const f = $("stBars").children[i].firstChild; f.style.transition = "width 4s linear"; f.style.width = "100%"; }));
+    clearTimeout(stimer); stimer = setTimeout(() => show_(si + 1), 4000);
+  }
+  function closeStory() { clearTimeout(stimer); $("story").classList.remove("on"); }
+  $("stX").onclick = closeStory; $("stL").onclick = () => show_(si - 1); $("stR").onclick = () => show_(si + 1);
+  $("story").addEventListener("touchstart", e => { y0 = e.touches[0].clientY; }, {passive: true});
+  $("story").addEventListener("touchend", e => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 80) closeStory(); y0 = null; });
+  addEventListener("keydown", e => { if (!$("story").classList.contains("on")) return;
+    if (e.key === "Escape") closeStory(); if (e.key === "ArrowRight") show_(si + 1); if (e.key === "ArrowLeft") show_(si - 1); });
+  // ---- la page Wepa : un ⭐ discret qui ouvre la rangée des socios (ronds façon stories)
+  if (!HOTEL) {
+    const b = document.createElement("button"); b.id = "stBtn"; b.type = "button"; b.textContent = "⭐"; b.style.display = "none";
+    document.querySelector(".app").insertBefore(b, $("waBtn"));
+    let list = [];
+    fetch(`${API}/api/socios`).then(r => r.json()).then(d => { list = d.socios || []; if (list.length) b.style.display = ""; }).catch(() => {});
+    b.onclick = () => {
+      const t = tx(); b.title = t.star; $("stTitle").textContent = t.title; $("stSub").textContent = t.sub;
+      $("stList").innerHTML = list.map(s => `<a href="?h=${encodeURIComponent(s.slug)}"><div class="rg"><img src="${esc(media(s.logo))}" alt=""></div>${esc(s.name)}<small>${esc(s.zone || "")}</small></a>`).join("");
+      $("stSheet").showModal();
+    };
+    $("stSx").onclick = () => $("stSheet").close();
+    $("stSheet").addEventListener("click", e => { if (e.target === $("stSheet")) $("stSheet").close(); });
+  }
+  if (typeof HOTEL_INFO !== "undefined" && HOTEL_INFO && HOTEL_INFO.kind === "socio") socioInit(HOTEL_INFO);
+})();
+</script>
 
 </body>
 </html>
