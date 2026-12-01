@@ -335,9 +335,12 @@ function applyLang(l) {   // change l'interface ; le bot répond dans la langue 
   try { ctLabel(); } catch (e) {}
   $("foot").textContent = (HOTEL_INFO && HOTEL_INFO.contact && HOTEL_INFO.contact[l] ? HOTEL_INFO.contact[l] + " · " : "") + T.foot;
   $("chips").innerHTML = "";
-  for (const c of T.chips) {
-    const b = document.createElement("button"); b.type = "button"; b.textContent = c;
-    b.onclick = () => ask(c.replace(/^\S+\s/, ""));     // l'emoji décore, la question part sans lui
+  const socio = HOTEL_INFO && HOTEL_INFO.kind === "socio";   // page socio : les suggestions sont SES tours
+  const chipList = socio ? (HOTEL_INFO.tours || []).map(t => ({label: "✨ " + (t.name[l] || ""), q: (t.ask || {})[l] || t.name[l]}))
+                         : T.chips.map(c => ({label: c, q: c.replace(/^\S+\s/, "")}));   // l'emoji décore, la question part sans lui
+  for (const c of chipList) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = c.label;
+    b.onclick = () => ask(c.q);
     $("chips").appendChild(b);
   }
   if (!started) {
@@ -1110,13 +1113,13 @@ $("soAdd").onclick = async () => {
     $("foot").textContent = ((h.contact && h.contact[l]) ? h.contact[l] + " · " : "") + (ft[l] || ft.es);
     const p = document.createElement("div"); p.className = "spanel";
     const ph = h.photos || [];
-    p.innerHTML = (ph.length ? `<div class="sgal"><div class="tr">${ph.map(x => `<img src="${esc(media(x))}" alt="" loading="lazy">`).join("")}</div>
+    const gal = (ph.length ? `<div class="sgal"><div class="tr">${ph.map(x => `<img src="${esc(media(x))}" alt="" loading="lazy">`).join("")}</div>
         <span class="cnt">1/${ph.length}</span><div class="dots">${ph.map((_, i) => `<i data-k="${i}"${i ? "" : ' class="on"'}></i>`).join("")}</div>
-        <button type="button" class="nv l" aria-label="prev">‹</button><button type="button" class="nv r" aria-label="next">›</button><span class="hrt">❤️</span></div>` : "")
-      + `<div class="stours">${(h.tours || []).map((x, i) => `<div class="stour">
+        <button type="button" class="nv l" aria-label="prev">‹</button><button type="button" class="nv r" aria-label="next">›</button><span class="hrt">❤️</span></div>` : "");
+    p.innerHTML = `<div class="stours">${(h.tours || []).map((x, i) => `<div class="stour">
         <div class="ph" style="background-image:url('${esc(media(x.photo || h.logo || ""))}')"><b>${esc(x.name[l] || "")}</b></div>
         <div class="bd">${x.dur ? `<i>⏱ ${esc(x.dur)}</i>` : ""}${x.price ? `<i>💲 ${esc(x.price)}</i>` : ""}<button type="button" data-i="${i}">${esc(t.ask)}</button></div></div>`).join("")}</div>
-      <div class="sact">${h.wa ? `<a class="wa" href="${esc(goLink({id: h.wa}, "socio"))}" target="_blank" rel="noopener">📲 ${esc(t.wa)}</a>` : `<span class="soon">📲 ${esc(t.soon)}</span>`}
+      ${gal}<div class="sact">${h.wa ? `<a class="wa" href="${esc(goLink({id: h.wa}, "socio"))}" target="_blank" rel="noopener">📲 ${esc(t.wa)}</a>` : `<span class="soon">📲 ${esc(t.soon)}</span>`}
         <a class="back" href="${esc(location.pathname)}">${esc(t.back)}</a></div>`;
     p.querySelectorAll(".stour button").forEach(b => b.onclick = () => { evt("tour"); ask((h.tours[+b.dataset.i].ask || {})[lang] || ""); });
     p.querySelector(".back").onclick = () => evt("retour");
