@@ -1059,6 +1059,10 @@ $("soAdd").onclick = async () => {
   #story .hd { position: absolute; left: 12px; top: 22px; z-index: 2; display: flex; align-items: center; gap: 8px; color: #fff; font: 700 14px Figtree, sans-serif; }
   #story .hd img { position: static; width: 32px; height: 32px; border-radius: 50%; border: 2px solid #ffe58a; object-fit: cover; }
   #story .x { position: absolute; right: 10px; top: 20px; z-index: 3; background: none; border: 0; color: #fff; font-size: 28px; cursor: pointer; }
+  #story #stAsk { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 3; font: 800 15px Figtree, sans-serif;
+                  padding: 12px 20px; border-radius: 99px; border: 2px solid #fff; background: var(--c, #0b4fa8); color: #fff; cursor: pointer; white-space: nowrap; }
+  .stour .ph { cursor: pointer; }
+  .stour .ph .nph { position: absolute; right: 8px; top: 8px; font: 700 12px Figtree, sans-serif; color: #fff; background: rgba(0,0,0,.55); padding: 3px 8px; border-radius: 99px; }
   #story .zl, #story .zr { position: absolute; top: 0; bottom: 0; width: 40%; z-index: 1; } #story .zl { left: 0; } #story .zr { right: 0; }
   #stBtn { position: absolute; right: 12px; bottom: 244px; z-index: 5; width: 40px; height: 40px; padding: 0; display: grid; place-items: center;
            background: none; border: 0; border-radius: 50%; font-size: 24px; cursor: pointer; opacity: .9;
@@ -1080,17 +1084,18 @@ $("soAdd").onclick = async () => {
 </style>
 <div id="story" role="dialog" aria-modal="true" aria-label="stories"><div class="bars" id="stBars"></div>
   <div class="hd"><img id="stLogo" alt=""><span id="stName"></span></div><button class="x" id="stX" aria-label="close">×</button>
-  <img id="stImg" alt=""><div class="zl" id="stL"></div><div class="zr" id="stR"></div></div>
+  <img id="stImg" alt=""><div class="zl" id="stL"></div><div class="zr" id="stR"></div><button type="button" id="stAsk"></button></div>
 <dialog id="stSheet"><button class="x" id="stSx" aria-label="close">×</button><h2>⭐ <span id="stTitle"></span></h2><p id="stSub"></p><div id="stList"></div></dialog>
 <script>
 (() => {
-  const L = {es: {soon: "WhatsApp muy pronto ✨", ask: "Preguntar", back: "← Wepa", wa: "Escribir por WhatsApp", title: "Socios de Wepa",
+  const L = {es: {soon: "WhatsApp muy pronto ✨", photos: "Ver fotos del tour", askt: "Preguntar por este tour", ask: "Preguntar", back: "← Wepa", wa: "Escribir por WhatsApp", title: "Socios de Wepa",
                   sub: "Negocios locales que trabajan con Wepa. Toca uno para ver sus fotos y tours.", star: "Socios"},
-             en: {soon: "WhatsApp coming soon ✨", ask: "Ask", back: "← Wepa", wa: "Message on WhatsApp", title: "Wepa partners",
+             en: {soon: "WhatsApp coming soon ✨", photos: "See tour photos", askt: "Ask about this tour", ask: "Ask", back: "← Wepa", wa: "Message on WhatsApp", title: "Wepa partners",
                   sub: "Local businesses working with Wepa. Tap one to see their photos and tours.", star: "Partners"},
-             fr: {soon: "WhatsApp bientôt ✨", ask: "Demander", back: "← Wepa", wa: "Écrire sur WhatsApp", title: "Partenaires de Wepa",
+             fr: {soon: "WhatsApp bientôt ✨", photos: "Voir les photos du tour", askt: "Poser une question sur ce tour", ask: "Demander", back: "← Wepa", wa: "Écrire sur WhatsApp", title: "Partenaires de Wepa",
                   sub: "Des commerces locaux qui travaillent avec Wepa. Touche-en un pour voir ses photos et ses tours.", star: "Partenaires"}};
   const tx = () => L[lang] || L.es;
+  const tphotos = x => (x.photos && x.photos.length ? x.photos : (x.photo ? [x.photo] : []));   // toutes les photos d'un tour
   const evt = e => { if (HOTEL) fetch(`${API}/api/socio/${encodeURIComponent(HOTEL)}/evt?e=${e}&s=${encodeURIComponent(session || "")}${typeof MOI !== "undefined" && MOI ? "&x=1" : ""}`).catch(() => {}); };
   let inited = false;
   window.socioInit = h => {
@@ -1117,11 +1122,14 @@ $("soAdd").onclick = async () => {
         <span class="cnt">1/${ph.length}</span><div class="dots">${ph.map((_, i) => `<i data-k="${i}"${i ? "" : ' class="on"'}></i>`).join("")}</div>
         <button type="button" class="nv l" aria-label="prev">‹</button><button type="button" class="nv r" aria-label="next">›</button><span class="hrt">❤️</span></div>` : "");
     p.innerHTML = `<div class="stours">${(h.tours || []).map((x, i) => `<div class="stour">
-        <div class="ph" style="background-image:url('${esc(media(x.photo || h.logo || ""))}')"><b>${esc(x.name[l] || "")}</b></div>
+        <div class="ph" data-i="${i}" role="button" tabindex="0" aria-label="${esc(t.photos)}" style="background-image:url('${esc(media(x.photo || h.logo || ""))}')">${tphotos(x).length > 1 ? `<span class="nph">📷 ${tphotos(x).length}</span>` : ""}<b>${esc(x.name[l] || "")}</b></div>
         <div class="bd">${x.dur ? `<i>⏱ ${esc(x.dur)}</i>` : ""}${x.price ? `<i>💲 ${esc(x.price)}</i>` : ""}<button type="button" data-i="${i}">${esc(t.ask)}</button></div></div>`).join("")}</div>
       ${gal}<div class="sact">${h.wa ? `<a class="wa" href="${esc(goLink({id: h.wa}, "socio"))}" target="_blank" rel="noopener">📲 ${esc(t.wa)}</a>` : `<span class="soon">📲 ${esc(t.soon)}</span>`}
         <a class="back" href="${esc(location.pathname)}">${esc(t.back)}</a></div>`;
     p.querySelectorAll(".stour button").forEach(b => b.onclick = () => { evt("tour"); ask((h.tours[+b.dataset.i].ask || {})[lang] || ""); });
+    p.querySelectorAll(".stour .ph").forEach(d => { const o = () => { const x = h.tours[+d.dataset.i];
+        openStory(0, tphotos(x), x.name[lang] || "", (x.ask || {})[lang] || ""); };
+      d.onclick = o; d.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); o(); } }; });
     p.querySelector(".back").onclick = () => evt("retour");
     const g = p.querySelector(".sgal");
     if (g) {                                           // carrousel façon Instagram : glisser, points, double appui = ❤️
@@ -1141,23 +1149,26 @@ $("soAdd").onclick = async () => {
     $("chat").appendChild(p);
   };
   // ---- stories plein écran : barres, appui gauche/droite, défilement tout seul, glisser vers le bas pour fermer
-  let si = 0, stimer = null, y0 = null;
-  function openStory(i) {
-    const ph = (HOTEL_INFO && HOTEL_INFO.photos) || []; if (!ph.length) return;
-    evt("story");
-    $("stLogo").src = media(HOTEL_INFO.logo || ph[0]); $("stName").textContent = HOTEL_INFO.name;
+  let si = 0, stimer = null, y0 = null, SL = [], SASK = "";
+  function openStory(i, list, titre, q) {
+    const ph = list || (HOTEL_INFO && HOTEL_INFO.photos) || []; if (!ph.length) return;
+    SL = ph; SASK = q || "";
+    evt(list ? "tour" : "story");
+    $("stLogo").src = media(HOTEL_INFO.logo || ph[0]); $("stName").textContent = titre ? `${HOTEL_INFO.name} · ${titre}` : HOTEL_INFO.name;
+    $("stAsk").textContent = tx().askt; $("stAsk").style.display = SASK ? "" : "none";
     $("stBars").innerHTML = ph.map(() => "<i><b></b></i>").join("");
     $("story").classList.add("on"); show_(i);
   }
   function show_(i) {
-    const ph = HOTEL_INFO.photos; if (i < 0) i = 0; if (i >= ph.length) return closeStory();
+    const ph = SL; if (i < 0) i = 0; if (i >= ph.length) return closeStory();
     si = i; $("stImg").src = media(ph[i]);
     [...$("stBars").children].forEach((b, k) => { const f = b.firstChild; f.style.transition = "none"; f.style.width = k < i ? "100%" : "0"; });
-    requestAnimationFrame(() => requestAnimationFrame(() => { const f = $("stBars").children[i].firstChild; f.style.transition = "width 4s linear"; f.style.width = "100%"; }));
-    clearTimeout(stimer); stimer = setTimeout(() => show_(si + 1), 4000);
+    requestAnimationFrame(() => requestAnimationFrame(() => { const f = $("stBars").children[i].firstChild; f.style.transition = `width ${SASK ? 5 : 4}s linear`; f.style.width = "100%"; }));
+    clearTimeout(stimer); stimer = setTimeout(() => show_(si + 1), SASK ? 5000 : 4000);
   }
   function closeStory() { clearTimeout(stimer); $("story").classList.remove("on"); }
-  $("stX").onclick = closeStory; $("stL").onclick = () => show_(si - 1); $("stR").onclick = () => show_(si + 1);
+  $("stX").onclick = closeStory;
+  $("stAsk").onclick = e => { e.stopPropagation(); const q = SASK; closeStory(); if (q) ask(q); }; $("stL").onclick = () => show_(si - 1); $("stR").onclick = () => show_(si + 1);
   let x0 = null;
   $("story").addEventListener("touchstart", e => { y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; }, {passive: true});
   $("story").addEventListener("touchend", e => {                // glisser : ← → change de photo, ↓ ferme
