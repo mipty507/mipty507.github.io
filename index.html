@@ -1062,6 +1062,11 @@ $("soAdd").onclick = async () => {
   #story #stAsk { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 3; font: 800 15px Figtree, sans-serif;
                   padding: 12px 20px; border-radius: 99px; border: 2px solid #fff; background: var(--c, #0b4fa8); color: #fff; cursor: pointer; white-space: nowrap; }
   .stour .ph { cursor: pointer; }
+  .stour.sel { outline: 3px solid var(--c, #0b4fa8); outline-offset: 2px; }
+  .sgal .gtit { position: absolute; left: 10px; top: 10px; display: flex; gap: 6px; align-items: center; max-width: 75%; }
+  .sgal .gtit b { font: 800 13px Figtree, sans-serif; color: #fff; background: rgba(0,0,0,.6); padding: 4px 10px; border-radius: 99px;
+                  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sgal .gx { font: 700 12px Figtree, sans-serif; color: #111; background: rgba(255,255,255,.9); border: 0; padding: 4px 9px; border-radius: 99px; cursor: pointer; white-space: nowrap; }
   .stour .ph .nph { position: absolute; right: 8px; top: 8px; font: 700 12px Figtree, sans-serif; color: #fff; background: rgba(0,0,0,.55); padding: 3px 8px; border-radius: 99px; }
   #story .zl, #story .zr { position: absolute; top: 0; bottom: 0; width: 40%; z-index: 1; } #story .zl { left: 0; } #story .zr { right: 0; }
   #stBtn { position: absolute; right: 12px; bottom: 244px; z-index: 5; width: 40px; height: 40px; padding: 0; display: grid; place-items: center;
@@ -1088,11 +1093,11 @@ $("soAdd").onclick = async () => {
 <dialog id="stSheet"><button class="x" id="stSx" aria-label="close">×</button><h2>⭐ <span id="stTitle"></span></h2><p id="stSub"></p><div id="stList"></div></dialog>
 <script>
 (() => {
-  const L = {es: {soon: "WhatsApp muy pronto ✨", photos: "Ver fotos del tour", askt: "Preguntar por este tour", ask: "Preguntar", back: "← Wepa", wa: "Escribir por WhatsApp", title: "Socios de Wepa",
+  const L = {es: {soon: "WhatsApp muy pronto ✨", all: "Todas", photos: "Ver fotos del tour", askt: "Preguntar por este tour", ask: "Preguntar", back: "← Wepa", wa: "Escribir por WhatsApp", title: "Socios de Wepa",
                   sub: "Negocios locales que trabajan con Wepa. Toca uno para ver sus fotos y tours.", star: "Socios"},
-             en: {soon: "WhatsApp coming soon ✨", photos: "See tour photos", askt: "Ask about this tour", ask: "Ask", back: "← Wepa", wa: "Message on WhatsApp", title: "Wepa partners",
+             en: {soon: "WhatsApp coming soon ✨", all: "All", photos: "See tour photos", askt: "Ask about this tour", ask: "Ask", back: "← Wepa", wa: "Message on WhatsApp", title: "Wepa partners",
                   sub: "Local businesses working with Wepa. Tap one to see their photos and tours.", star: "Partners"},
-             fr: {soon: "WhatsApp bientôt ✨", photos: "Voir les photos du tour", askt: "Poser une question sur ce tour", ask: "Demander", back: "← Wepa", wa: "Écrire sur WhatsApp", title: "Partenaires de Wepa",
+             fr: {soon: "WhatsApp bientôt ✨", all: "Toutes", photos: "Voir les photos du tour", askt: "Poser une question sur ce tour", ask: "Demander", back: "← Wepa", wa: "Écrire sur WhatsApp", title: "Partenaires de Wepa",
                   sub: "Des commerces locaux qui travaillent avec Wepa. Touche-en un pour voir ses photos et ses tours.", star: "Partenaires"}};
   const tx = () => L[lang] || L.es;
   const tphotos = x => (x.photos && x.photos.length ? x.photos : (x.photo ? [x.photo] : []));   // toutes les photos d'un tour
@@ -1118,28 +1123,42 @@ $("soAdd").onclick = async () => {
     $("foot").textContent = ((h.contact && h.contact[l]) ? h.contact[l] + " · " : "") + (ft[l] || ft.es);
     const p = document.createElement("div"); p.className = "spanel";
     const ph = h.photos || [];
-    const gal = (ph.length ? `<div class="sgal"><div class="tr">${ph.map(x => `<img src="${esc(media(x))}" alt="" loading="lazy">`).join("")}</div>
-        <span class="cnt">1/${ph.length}</span><div class="dots">${ph.map((_, i) => `<i data-k="${i}"${i ? "" : ' class="on"'}></i>`).join("")}</div>
+    const gal = (ph.length || (h.tours || []).some(x => tphotos(x).length) ? `<div class="sgal"><div class="tr"></div>
+        <span class="gtit" hidden><b></b><button type="button" class="gx" aria-label="${esc(t.all)}">× ${esc(t.all)}</button></span>
+        <span class="cnt"></span><div class="dots"></div>
         <button type="button" class="nv l" aria-label="prev">‹</button><button type="button" class="nv r" aria-label="next">›</button><span class="hrt">❤️</span></div>` : "");
     p.innerHTML = `<div class="stours">${(h.tours || []).map((x, i) => `<div class="stour">
         <div class="ph" data-i="${i}" role="button" tabindex="0" aria-label="${esc(t.photos)}" style="background-image:url('${esc(media(x.photo || h.logo || ""))}')">${tphotos(x).length > 1 ? `<span class="nph">📷 ${tphotos(x).length}</span>` : ""}<b>${esc(x.name[l] || "")}</b></div>
         <div class="bd">${x.dur ? `<i>⏱ ${esc(x.dur)}</i>` : ""}${x.price ? `<i>💲 ${esc(x.price)}</i>` : ""}<button type="button" data-i="${i}">${esc(t.ask)}</button></div></div>`).join("")}</div>
       ${gal}<div class="sact">${h.wa ? `<a class="wa" href="${esc(goLink({id: h.wa}, "socio"))}" target="_blank" rel="noopener">📲 ${esc(t.wa)}</a>` : `<span class="soon">📲 ${esc(t.soon)}</span>`}
         <a class="back" href="${esc(location.pathname)}">${esc(t.back)}</a></div>`;
-    p.querySelectorAll(".stour button").forEach(b => b.onclick = () => { evt("tour"); ask((h.tours[+b.dataset.i].ask || {})[lang] || ""); });
-    p.querySelectorAll(".stour .ph").forEach(d => { const o = () => { const x = h.tours[+d.dataset.i];
-        openStory(0, tphotos(x), x.name[lang] || "", (x.ask || {})[lang] || ""); };
+    // un tour choisi (sa photo ou « Preguntar ») : la grande galerie montre SES photos
+    const pick = (i, scroll) => { const x = h.tours[i]; if (setGal && tphotos(x).length) setGal(tphotos(x), x.name[lang] || "");
+      p.querySelectorAll(".stour").forEach((c, k) => c.classList.toggle("sel", k === i));
+      if (scroll && g) g.scrollIntoView({behavior: "smooth", block: "center"}); };
+    p.querySelectorAll(".stour button").forEach(b => b.onclick = () => { evt("tour"); pick(+b.dataset.i, false); ask((h.tours[+b.dataset.i].ask || {})[lang] || ""); });
+    p.querySelectorAll(".stour .ph").forEach(d => { const o = () => { evt("tour"); pick(+d.dataset.i, true); };
       d.onclick = o; d.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); o(); } }; });
     p.querySelector(".back").onclick = () => evt("retour");
-    const g = p.querySelector(".sgal");
+    var g = p.querySelector(".sgal"), setGal = null;
     if (g) {                                           // carrousel façon Instagram : glisser, points, double appui = ❤️
-      const tr = g.querySelector(".tr"), dots = [...g.querySelectorAll(".dots i")], cnt = g.querySelector(".cnt");
+      const tr = g.querySelector(".tr"), cnt = g.querySelector(".cnt"), dz = g.querySelector(".dots"), gt = g.querySelector(".gtit");
+      let dots = [];
       const cur = () => Math.round(tr.scrollLeft / tr.clientWidth);
       const go = k => tr.scrollTo({left: Math.max(0, Math.min(dots.length - 1, k)) * tr.clientWidth, behavior: "smooth"});
       let seen = new Set([0]);
+      setGal = (list, titre) => {                     // titre vide = la galerie de l'agence
+        tr.innerHTML = list.map(x => `<img src="${esc(media(x))}" alt="" loading="lazy">`).join("");
+        dz.innerHTML = list.map((_, i) => `<i data-k="${i}"${i ? "" : ' class="on"'}></i>`).join("");
+        dots = [...dz.children]; dots.forEach(d => d.onclick = () => go(+d.dataset.k));
+        cnt.textContent = `1/${list.length}`; tr.scrollLeft = 0; seen = new Set([0]);
+        gt.hidden = !titre; gt.querySelector("b").textContent = titre || "";
+        if (!titre) p.querySelectorAll(".stour").forEach(c => c.classList.remove("sel"));
+      };
+      gt.querySelector(".gx").onclick = () => setGal(ph, "");
       tr.addEventListener("scroll", () => { const k = cur(); dots.forEach((d, i) => d.classList.toggle("on", i === k));
         cnt.textContent = `${k + 1}/${dots.length}`; if (!seen.has(k)) { seen.add(k); if (seen.size === 2) evt("story"); } }, {passive: true});
-      dots.forEach(d => d.onclick = () => go(+d.dataset.k));
+      setGal(ph.length ? ph : tphotos(h.tours[0]), ph.length ? "" : (h.tours[0].name[l] || ""));
       g.querySelector(".nv.l").onclick = () => go(cur() - 1); g.querySelector(".nv.r").onclick = () => go(cur() + 1);
       let last = 0;
       const heart = () => { const hr = g.querySelector(".hrt"); hr.classList.remove("go"); void hr.offsetWidth; hr.classList.add("go"); };
