@@ -1224,7 +1224,7 @@ $("soAdd").onclick = async () => {
     fetch(`${API}/api/socios`).then(r => r.json()).then(d => { list = d.socios || []; if (list.length) b.style.display = ""; }).catch(() => {});
     b.onclick = () => {
       const t = tx(); b.title = t.star; $("stTitle").textContent = t.title; $("stSub").textContent = t.sub;
-      $("stList").innerHTML = list.map(s => `<a href="?h=${encodeURIComponent(s.slug)}"><div class="rg"><img src="${esc(media(s.logo))}" alt=""></div>${esc(s.name)}<small>${esc(s.zone || "")}</small></a>`).join("");
+      $("stList").innerHTML = list.map(s => `<a href="?h=${encodeURIComponent(s.slug)}&v=${Date.now().toString(36)}"><div class="rg"><img src="${esc(media(s.logo))}" alt=""></div>${esc(s.name)}<small>${esc(s.zone || "")}</small></a>`).join("");
       $("stSheet").showModal();
     };
     $("stSx").onclick = () => $("stSheet").close();
