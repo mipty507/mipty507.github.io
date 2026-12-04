@@ -577,6 +577,7 @@ async function ask(text) {
   started = true; document.body.classList.add("chatting");
   $("chips").style.display = "none"; $("q").value = ""; $("send").disabled = true;
   bubble("u", esc(text));
+  if (window.socioMatch) try { socioMatch(text); } catch (e) {}   // page socio : la galerie montre le tour dont on parle
   const w = bubble("b wait", waitHTML());
   const factTimer = setInterval(() => { factIdx++; const q = w.querySelector(".qpos:not(.think)"); w.innerHTML = waitHTML(q && q.textContent); }, 9000);
   try {
@@ -1136,7 +1137,23 @@ $("soAdd").onclick = async () => {
     const pick = (i, scroll) => { const x = h.tours[i]; if (setGal && tphotos(x).length) setGal(tphotos(x), x.name[lang] || "");
       p.querySelectorAll(".stour").forEach((c, k) => c.classList.toggle("sel", k === i));
       if (scroll && g) g.scrollIntoView({behavior: "smooth", block: "center"}); };
-    p.querySelectorAll(".stour button").forEach(b => b.onclick = () => { evt("tour"); pick(+b.dataset.i, false); ask((h.tours[+b.dataset.i].ask || {})[lang] || ""); });
+    p.querySelectorAll(".stour button").forEach(b => b.onclick = () => { evt("tour"); ask((h.tours[+b.dataset.i].ask || {})[lang] || ""); });
+    // une question (tapée, suggestion ou « Preguntar ») qui parle d'un tour → la galerie montre ses photos
+    const nrm = x => (x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const VIDE = new Set(["tour", "tours", "isla", "islas", "island", "islands", "ile", "iles", "panama", "de", "del", "los", "las", "and",
+                          "y", "et", "the", "aux", "lago", "lake", "lac", "community", "comunidad", "communaute", "city", "canal", "san"]);
+    const mots = h.tours.map(x => [...new Set(Object.values(x.name || {}).flatMap(n => nrm(n).split(/[^a-z0-9]+/)).filter(w => w.length > 2 && !VIDE.has(w)))]);
+    const EXTRA = [["monkey", "mono", "singe", "gatun"], ["embera", "chagres", "indigen", "piragua"], ["caribe", "caribbean", "caraibe", "portobelo", "snorkel"],
+                   ["casco", "miraflores", "amador", "city", "canal"], ["utv", "buggy", "carlos"]];
+    window.socioMatch = q => {
+      const ws = nrm(q).split(/[^a-z0-9]+/).filter(w => w.length > 2);
+      let best = -1, top = 0;
+      mots.forEach((m, i) => { const tout = nrm(Object.values(h.tours[i].name || {}).join(" "));
+        const ex = EXTRA.filter(e => e.some(k => tout.includes(k))).flat();
+        const sc = ws.filter(w => m.some(k => w.startsWith(k) || k.startsWith(w)) || ex.some(k => w.startsWith(k))).length;
+        if (sc > top) { top = sc; best = i; } });
+      if (best >= 0) pick(best, false);
+    };
     p.querySelectorAll(".stour .ph").forEach(d => { const o = () => { evt("tour"); pick(+d.dataset.i, true); };
       d.onclick = o; d.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); o(); } }; });
     p.querySelector(".back").onclick = () => evt("retour");
