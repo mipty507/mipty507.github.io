@@ -477,6 +477,8 @@ function dirDraw() {
   }
   catNav();
   box.innerHTML = "";
+  const nTit = {};                                   // un titre partagé (« Alquiler largo plazo » ×5) : on titre par le nom
+  for (const c of DIR.contacts || []) if (!dirCat || c.cat === dirCat) nTit[c.title] = (nTit[c.title] || 0) + 1;
   for (const c of DIR.contacts || []) {
     if (dirIds && !dirIds.includes(c.id)) continue;
     if (dirCat && c.cat !== dirCat) continue;
@@ -484,10 +486,10 @@ function dirDraw() {
     const via = c.via || "wa", r = document.createElement("div");
     r.className = "crow" + (c.partner ? " gold" : ""); r.style.setProperty("--tile", tileOf(c.cat));
     const chips = [c.zone && "📍 " + c.zone, c.tier && "$".repeat(c.tier), c.rating && "⭐ " + c.rating].filter(Boolean);
-    const stay = c.cat === "dormir";                // un hôtel : son nom en titre (le titre « Dormir en … » se répète)
+    const stay = c.cat === "dormir" || nTit[c.title] > 1;   // nom en titre quand le titre se répète (hôtels, locations…)
     r.innerHTML = `<div class="ic">${esc(icon[c.cat] || "📍")}</div>
       <div class="tx"><b>${esc(stay ? c.name : c.title)}${c.partner ? `<span class="tag">${esc(t.partner)}</span>` : ""}</b>
-      <small>${stay ? esc(c.why || "") : esc(c.name) + (c.why ? " — " + esc(c.why) : "")}</small>
+      <small>${stay ? esc(c.cat === "dormir" ? (c.why || "") : c.title + (c.why ? " — " + c.why : "")) : esc(c.name) + (c.why ? " — " + esc(c.why) : "")}</small>
       ${c.price ? `<small>💲 ${esc(c.price)}</small>` : ""}${c.hours ? `<small>🕘 ${esc(c.hours)}</small>` : ""}
       <div class="chips">${chips.map(x => `<i>${esc(x)}</i>`).join("")}${c.page ? `<a class="sp" href="?h=${encodeURIComponent(c.page)}">✨ ${esc(t.page)}</a>` : ""}</div></div>
       <a class="go ${esc(via)}" href="${esc(goLink(c, "annuaire"))}" target="_blank" rel="noopener" aria-label="${esc(c.name)}">${via === "wa" ? WA_SVG : `<span class="e">${goIcon(c)}</span>`}${esc(t[via] || "")}</a>`;
