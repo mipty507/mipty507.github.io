@@ -1236,5 +1236,250 @@ $("soAdd").onclick = async () => {
 })();
 </script>
 
+<!-- ========== Wepa itinéraire : 🗺️ « crée ton itinéraire » (bloc ajouté ; le reste de la page est inchangé) ========== -->
+<style>
+  #itBtn { position: absolute; right: 12px; bottom: 284px; z-index: 5; width: 40px; height: 40px; padding: 0; display: grid; place-items: center;
+           background: none; border: 0; border-radius: 50%; font-size: 24px; cursor: pointer; opacity: .85;
+           filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.35)); transition: opacity .15s, transform .15s; }
+  #itBtn:hover, #itBtn:focus-visible { opacity: 1; } #itBtn:active { transform: scale(.92); }
+  body.chatting #itBtn { bottom: 228px; }
+  #it { width: 100vw; max-width: 560px; height: 100dvh; max-height: 100dvh; margin: auto; padding: 0; border: 0; background: var(--sea); color: var(--ink); }
+  @media (min-width: 860px) { #it { height: 92dvh; border-radius: 22px; box-shadow: 0 0 0 4px var(--ink), 0 0 0 10px var(--mango), 0 0 0 14px var(--ink); } }
+  #it::backdrop { background: rgba(15,27,45,.7); }
+  #it[open] { display: flex; flex-direction: column; }
+  .ith { flex: none; background: var(--c); color: #fff; padding: 12px 14px 10px; position: relative; }
+  .ith h3 { margin: 0; font: 20px/1.1 Bungee, sans-serif; text-shadow: 2px 2px 0 var(--ink); padding-right: 44px; }
+  .ith .x { position: absolute; right: 10px; top: 10px; width: 36px; height: 36px; border: 2px solid var(--ink); border-radius: 50%; background: #fff; color: var(--ink); font-weight: 800; cursor: pointer; }
+  .itset { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; font: 700 13px Figtree, sans-serif; }
+  .itset label { display: flex; align-items: center; gap: 6px; }
+  .itset input[type=date] { border: 2px solid var(--ink); border-radius: 10px; padding: 4px 8px; font: 14px Figtree, sans-serif; background: #fff; color: var(--ink); min-height: 34px; }
+  .itset .pp { display: flex; align-items: center; border: 2px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); overflow: hidden; }
+  .itset .pp button { width: 32px; height: 32px; border: 0; background: none; font: 800 17px Figtree; cursor: pointer; color: var(--ink); }
+  .itset .pp b { min-width: 26px; text-align: center; }
+  .itset .lv { display: flex; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; background: #fff; }
+  .itset .lv button { border: 0; background: none; padding: 6px 10px; font: 800 12px Figtree, sans-serif; cursor: pointer; color: var(--ink); }
+  .itset .lv button.on { background: var(--mango); }
+  .itset .bk { font-weight: 600; }
+  .itbody { flex: 1; overflow-y: auto; padding: 14px 14px 18px; }
+  .itstart { text-align: center; padding: 10px 4px; }
+  .itstart p { margin: 6px 0 14px; color: var(--muted); }
+  .itstart button { display: block; width: 100%; margin: 0 0 10px; border: 2px solid var(--ink); border-radius: 14px; background: #fff; padding: 12px; font: 800 15px Figtree, sans-serif; cursor: pointer; box-shadow: 3px 3px 0 var(--mango); color: var(--ink); }
+  .itarr { font: 700 13px Figtree, sans-serif; color: var(--muted); padding: 2px 4px 0; }
+  .itleg { display: flex; align-items: center; gap: 8px; margin: 6px 0 6px 22px; padding: 6px 10px; border-left: 3px dashed var(--mango); font-size: 13px; color: var(--ink); }
+  .itleg.no { color: var(--red); }
+  .itleg small { color: var(--muted); }
+  .itstop { background: #fff; border: 2px solid var(--ink); border-radius: 18px; overflow: hidden; box-shadow: 4px 4px 0 var(--ink); }
+  .itstop .ph { height: 120px; background: var(--ink) center/cover no-repeat; position: relative; }
+  .itstop .ph b { position: absolute; left: 10px; right: 10px; bottom: 8px; color: #fff; font: 800 19px/1.1 Figtree, sans-serif; text-shadow: 0 1px 5px #000; }
+  .itstop .ph .tools { position: absolute; right: 8px; top: 8px; display: flex; gap: 6px; }
+  .itstop .ph .tools button { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; cursor: pointer; font-size: 14px; color: var(--ink); }
+  .itstop .bd { padding: 10px 12px 12px; }
+  .itstop .dt { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 700 14px Figtree, sans-serif; }
+  .itstop .pitch { font-size: 13.5px; color: var(--muted); margin: 6px 0 8px; }
+  .itstop .acts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .itstop .acts button { border: 1.5px solid var(--ink); border-radius: 999px; background: var(--sea); padding: 4px 10px; font: 600 12.5px Figtree, sans-serif; cursor: pointer; color: var(--ink); }
+  .itstop .acts button.on { background: var(--mango); font-weight: 800; }
+  .itstop .ask { margin-top: 8px; border: 0; background: none; color: var(--red); font: 700 13px Figtree, sans-serif; cursor: pointer; padding: 4px 0; }
+  .itadd { width: 100%; margin-top: 14px; border: 2px dashed var(--ink); background: #fff; border-radius: 14px; padding: 12px; font: 800 15px Figtree, sans-serif; cursor: pointer; color: var(--ink); }
+  .itnote { font-size: 11.5px; color: var(--muted); margin-top: 14px; line-height: 1.4; }
+  .itfoot { flex: none; background: #fff; border-top: 2px solid var(--ink); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }
+  .itfoot .sum { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .itfoot .sum b { font: 800 20px Figtree, sans-serif; }
+  .itfoot .sum span { font-size: 13px; color: var(--muted); }
+  .itfoot .det { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+  .itfoot .row { display: flex; gap: 8px; margin-top: 8px; }
+  .itfoot .row button, .itfoot .row a { flex: 1; text-align: center; border: 2px solid var(--ink); border-radius: 12px; padding: 9px; font: 800 14px Figtree, sans-serif; cursor: pointer; text-decoration: none; color: var(--ink); background: #fff; }
+  .itfoot .row .wa { background: #25d366; box-shadow: 2px 2px 0 var(--ink); }
+  #itPick { position: absolute; inset: auto 0 0 0; z-index: 5; max-height: 86%; overflow-y: auto; background: var(--sea); border-top: 3px solid var(--ink); border-radius: 20px 20px 0 0; padding: 14px 14px 20px; box-shadow: 0 -8px 30px rgba(0,0,0,.35); }
+  #itPick h4 { margin: 0 0 10px; font: 17px Bungee, sans-serif; }
+  #itPick .g { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  #itPick .g button { border: 2px solid var(--ink); border-radius: 14px; overflow: hidden; padding: 0; background: #fff; cursor: pointer; text-align: left; box-shadow: 3px 3px 0 var(--ink); color: var(--ink); }
+  #itPick .g .ph { height: 84px; background: var(--ink) center/cover no-repeat; }
+  #itPick .g span { display: block; padding: 6px 8px; font: 700 13px/1.2 Figtree, sans-serif; }
+  #itPick .g small { display: block; font-weight: 400; color: var(--muted); font-size: 11.5px; }
+  #itPick .cl { margin-top: 12px; width: 100%; border: 2px solid var(--ink); border-radius: 12px; padding: 9px; background: #fff; font: 800 14px Figtree, sans-serif; cursor: pointer; color: var(--ink); }
+</style>
+<button id="itBtn" type="button" aria-label="itinerary">🗺️</button>
+<dialog id="it">
+  <div class="ith"><h3 id="itT"></h3><button class="x" id="itX" aria-label="close">✕</button><div class="itset" id="itSet"></div></div>
+  <div class="itbody" id="itBody"></div>
+  <div class="itfoot" id="itFoot" hidden></div>
+  <div id="itPick" hidden></div>
+</dialog>
+<script>
+(() => {
+  const IT = {
+    es: {title: "Mi itinerario", btn: "Crear mi itinerario", arrive: "Llegada", ppl: "pers.", back: "Vuelvo a Ciudad de Panamá",
+         lv: ["💲 Bajo", "💲💲 Medio", "💲💲💲 Confort"], start: "Arma tu viaje por Panamá: elige las etapas, las noches y lo que quieres hacer. Te mostramos los trayectos y un precio estimado.",
+         from: n => `Empezar con ${n} días`, empty: "Empezar desde cero", arrival: "✈️ Llegada a Ciudad de Panamá (Tocumen)", backpty: "🏁 Regreso a Ciudad de Panamá",
+         n: k => k === 1 ? "1 noche" : `${k} noches`, add: "➕ Añadir una etapa", pick: "¿A dónde vamos?", close: "Cerrar", ask: "💬 Preguntar a Wepa",
+         askq: n => `¿Qué hacer en ${n}?`, nolink: "Sin conexión directa: pregúntale a Wepa", via: "vía", days: n => `${n} días`,
+         pp: "por persona", for: (t, p) => `${t} USD para ${p}`, det: (a, b, c) => `Transporte ~${a} · alojamiento y comidas ~${b} · actividades ~${c} USD`,
+         share: "📤 Compartir", reset: "🔄 Reiniciar", resetq: "¿Borrar este itinerario y empezar de nuevo?",
+         note: "Precios estimados, por persona, sin vuelos internacionales: confírmalos antes de reservar. Guardamos tu itinerario de forma anónima para mejorar Wepa.",
+         up: "Subir", down: "Bajar", del: "Quitar", hdr: "Mi itinerario por Panamá (hecho con Wepa)", err: "No pude cargar los lugares. Revisa tu conexión."},
+    en: {title: "My itinerary", btn: "Create my itinerary", arrive: "Arrival", ppl: "ppl", back: "I fly out of Panama City",
+         lv: ["💲 Budget", "💲💲 Mid", "💲💲💲 Comfort"], start: "Plan your trip around Panama: pick the stops, the nights and what you'd like to do. We show you the routes and an estimated price.",
+         from: n => `Start with ${n} days`, empty: "Start from scratch", arrival: "✈️ Arrival in Panama City (Tocumen)", backpty: "🏁 Back to Panama City",
+         n: k => k === 1 ? "1 night" : `${k} nights`, add: "➕ Add a stop", pick: "Where to?", close: "Close", ask: "💬 Ask Wepa",
+         askq: n => `What to do in ${n}?`, nolink: "No direct connection: ask Wepa", via: "via", days: n => `${n} days`,
+         pp: "per person", for: (t, p) => `USD ${t} for ${p}`, det: (a, b, c) => `Transport ~${a} · lodging & meals ~${b} · activities ~${c} USD`,
+         share: "📤 Share", reset: "🔄 Start over", resetq: "Delete this itinerary and start over?",
+         note: "Estimated prices per person, excluding international flights: confirm before booking. We keep your itinerary anonymously to improve Wepa.",
+         up: "Move up", down: "Move down", del: "Remove", hdr: "My Panama itinerary (made with Wepa)", err: "Couldn't load the places. Check your connection."},
+    fr: {title: "Mon itinéraire", btn: "Créer mon itinéraire", arrive: "Arrivée", ppl: "pers.", back: "Je repars de Panama City",
+         lv: ["💲 Petit", "💲💲 Moyen", "💲💲💲 Confort"], start: "Compose ton voyage au Panama : choisis les étapes, les nuits et ce que tu veux faire. On te montre les trajets et un prix estimé.",
+         from: n => `Partir d'un ${n} jours`, empty: "Partir de zéro", arrival: "✈️ Arrivée à Panama City (Tocumen)", backpty: "🏁 Retour à Panama City",
+         n: k => k <= 1 ? `${k} nuit` : `${k} nuits`, add: "➕ Ajouter une étape", pick: "On va où ?", close: "Fermer", ask: "💬 Demander à Wepa",
+         askq: n => `Que faire à ${n} ?`, nolink: "Pas de liaison directe : demande à Wepa", via: "via", days: n => `${n} jours`,
+         pp: "par personne", for: (t, p) => `${t} USD pour ${p}`, det: (a, b, c) => `Transports ~${a} · logement et repas ~${b} · activités ~${c} USD`,
+         share: "📤 Partager", reset: "🔄 Recommencer", resetq: "Effacer cet itinéraire et recommencer ?",
+         note: "Prix estimés par personne, hors vols internationaux : à confirmer avant de réserver. On garde ton itinéraire de façon anonyme pour améliorer Wepa.",
+         up: "Monter", down: "Descendre", del: "Retirer", hdr: "Mon itinéraire au Panama (fait avec Wepa)", err: "Impossible de charger les lieux. Vérifie ta connexion."},
+  };
+  const tx = () => IT[lang] || IT.en;
+  const ICON = {bus: "🚌", shuttle: "🚐", flight: "✈️", "4x4": "🚙", boat: "⛴️", taxi: "🚕"};
+  let D = null, dLang = null, S = {start: "", persons: 2, level: 2, back: true, stops: []};
+  try { const s = JSON.parse(localStorage.getItem("wepa_itin") || "null"); if (s && Array.isArray(s.stops)) S = Object.assign(S, s); } catch (e) {}
+  const app = document.querySelector(".app");
+  if (app) app.insertBefore($("itBtn"), $("waBtn") || null);
+  if (typeof HOTEL !== "undefined" && HOTEL) $("itBtn").style.display = "none";            // page d'un hôtel ou d'un socio : pas de planificateur
+  const lab = () => { $("itBtn").title = tx().btn; $("itBtn").setAttribute("aria-label", tx().btn); };
+  lab(); document.querySelectorAll("#langs button").forEach(b => b.addEventListener("click", () => setTimeout(() => { lab(); if ($("it").open) load().then(draw); }, 0)));
+
+  const P = id => (D.places || []).find(p => p.id === id);
+  const leg = (a, b) => a === b ? {h: 0, p: 0, legs: []} : (D.legs[String(S.level)] || {})[`${a}>${b}`] || null;
+  const day0 = () => S.start ? new Date(S.start + "T12:00:00Z") : null;
+  const fmtD = d => d.toLocaleDateString(lang, {day: "numeric", month: "short", timeZone: "UTC"});
+  const addDays = (d, n) => new Date(d.getTime() + n * 864e5);
+  const hrs = h => h < 1 ? `${Math.round(h * 60)} min` : `${Math.floor(h)} h${h % 1 ? " " + String(Math.round((h % 1) * 60)).padStart(2, "0") : ""}`;
+  const legTxt = r => r.legs.map(l => ICON[l[0]] || "➜").join(" ");
+  const viaTxt = r => { const hubs = r.legs.slice(0, -1).map(l => (D.hubs || {})[l[2]] || (P(l[2]) || {}).name).filter(Boolean); return hubs.length ? ` · ${tx().via} ${hubs.join(", ")}` : ""; };
+
+  async function load() {
+    if (D && dLang === lang) return;
+    const r = await fetch(`${API}/api/itin/data?lang=${lang}`); D = await r.json(); dLang = lang;
+    S.stops = S.stops.filter(s => P(s.id));
+  }
+  function totals() {
+    let tr = 0, lodge = 0, act = 0, prev = D.start, nights = 0;
+    for (const s of S.stops) {
+      const r = leg(prev, s.id); if (r) tr += r.p; prev = s.id;
+      const p = P(s.id); lodge += s.n * (p.day[String(S.level)] || 0); nights += s.n;
+      act += (s.acts || []).reduce((a, id) => a + ((p.acts.find(x => x.id === id) || {}).price || 0), 0);
+    }
+    if (S.back && S.stops.length) { const r = leg(prev, D.start); if (r) tr += r.p; }
+    return {tr: Math.round(tr), lodge: Math.round(lodge), act: Math.round(act), pp: Math.round(tr + lodge + act), nights};
+  }
+  function setBar() {
+    const t = tx();
+    $("itT").textContent = "🗺️ " + t.title;
+    $("itSet").innerHTML = `<label>📅 ${esc(t.arrive)} <input type="date" id="itD" value="${esc(S.start)}"></label>
+      <span class="pp"><button type="button" data-pp="-1" aria-label="-">−</button><b>${S.persons}</b><button type="button" data-pp="1" aria-label="+">+</button></span><span>${esc(t.ppl)}</span>
+      <span class="lv">${t.lv.map((l, i) => `<button type="button" data-lv="${i + 1}" class="${S.level === i + 1 ? "on" : ""}">${esc(l)}</button>`).join("")}</span>
+      <label class="bk"><input type="checkbox" id="itBack" ${S.back ? "checked" : ""}> ${esc(t.back)}</label>`;
+    $("itD").onchange = e => { S.start = e.target.value; changed(); };
+    $("itBack").onchange = e => { S.back = e.target.checked; changed(); };
+  }
+  function draw() {
+    const t = tx(); setBar();
+    const body = $("itBody");
+    if (!S.stops.length) {
+      $("itFoot").hidden = true;
+      body.innerHTML = `<div class="itstart"><p>${esc(t.start)}</p>${Object.keys(D.templates).map(k => `<button type="button" data-tpl="${k}">✨ ${esc(t.from(k))}</button>`).join("")}
+        <button type="button" data-tpl="">${esc(t.empty)}</button></div>`;
+      return;
+    }
+    let html = `<div class="itarr">${esc(t.arrival)}${day0() ? " · " + esc(fmtD(day0())) : ""}</div>`, prev = D.start, d = 0;
+    S.stops.forEach((s, i) => {
+      const p = P(s.id), r = leg(prev, s.id);
+      if (prev !== s.id) html += r ? `<div class="itleg">${legTxt(r)} <span>${esc(hrs(r.h))} · ~${r.p} USD<small>${esc(viaTxt(r))}</small></span></div>`
+                                   : `<div class="itleg no">⚠️ ${esc(t.nolink)}</div>`;
+      const a = day0() ? addDays(day0(), d) : null, b = a ? addDays(a, s.n) : null;
+      html += `<div class="itstop" data-i="${i}"><div class="ph" style="${p.photo ? `background-image:url('${esc(media(p.photo.src))}')` : ""}"><b>${esc(p.name)}</b>
+          <span class="tools"><button type="button" data-up="${i}" aria-label="${esc(t.up)}" ${i ? "" : "hidden"}>↑</button><button type="button" data-dn="${i}" aria-label="${esc(t.down)}" ${i < S.stops.length - 1 ? "" : "hidden"}>↓</button><button type="button" data-rm="${i}" aria-label="${esc(t.del)}">🗑</button></span></div>
+        <div class="bd"><div class="dt"><span>${a ? esc(fmtD(a) + " → " + fmtD(b)) + " · " : ""}${esc(t.n(s.n))}</span>
+          <span class="itset" style="margin:0"><span class="pp"><button type="button" data-nm="${i}" aria-label="-">−</button><b>${s.n}</b><button type="button" data-np="${i}" aria-label="+">+</button></span></span></div>
+          <div class="pitch">${esc(p.pitch)}</div>
+          <div class="acts">${p.acts.map(x => `<button type="button" data-act="${i}|${esc(x.id)}" class="${(s.acts || []).includes(x.id) ? "on" : ""}">${esc(x.name)}${x.price ? ` · ${x.price} $` : ""}</button>`).join("")}</div>
+          <button type="button" class="ask" data-ask="${i}">${esc(t.ask)}</button></div></div>`;
+      prev = s.id; d += s.n;
+    });
+    if (S.back) {
+      const r = leg(prev, D.start);
+      if (r && prev !== D.start) html += `<div class="itleg">${legTxt(r)} <span>${esc(hrs(r.h))} · ~${r.p} USD<small>${esc(viaTxt(r))}</small></span></div>`;
+      html += `<div class="itarr">${esc(t.backpty)}${day0() ? " · " + esc(fmtD(addDays(day0(), d))) : ""}</div>`;
+    }
+    html += `<button type="button" class="itadd" id="itAdd">${esc(t.add)}</button><div class="itnote">${esc(t.note)}</div>`;
+    body.innerHTML = html;
+    const tt = totals(), days = tt.nights + 1;
+    $("itFoot").hidden = false;
+    $("itFoot").innerHTML = `<div class="sum"><div><b>~${tt.pp.toLocaleString(lang)} USD</b> <span>${esc(t.pp)}</span></div>
+        <span>${esc(t.days(days))}${S.persons > 1 ? " · " + esc(t.for((tt.pp * S.persons).toLocaleString(lang), S.persons + " " + t.ppl)) : ""}</span></div>
+      <div class="det">${esc(t.det(tt.tr, tt.lodge, tt.act))}</div>
+      <div class="row"><a class="wa" id="itShare" target="_blank" rel="noopener">${esc(t.share)}</a><button type="button" id="itReset">${esc(t.reset)}</button></div>`;
+    $("itShare").href = "https://wa.me/?text=" + encodeURIComponent(shareText(tt));
+    $("itReset").onclick = () => { if (confirm(t.resetq)) { S.stops = []; changed(); } };
+    $("itAdd").onclick = picker;
+  }
+  function shareText(tt) {
+    const t = tx(); let out = [t.hdr, ""], d = 0;
+    for (const s of S.stops) {
+      const p = P(s.id), a = day0() ? addDays(day0(), d) : null;
+      const acts = p.acts.filter(x => (s.acts || []).includes(x.id)).map(x => x.name);
+      out.push(`📍 ${p.name} · ${t.n(s.n)}${a ? " · " + fmtD(a) : ""}${acts.length ? "\n   " + acts.join(", ") : ""}`); d += s.n;
+    }
+    out.push("", `~${tt.pp} USD ${t.pp}`, "https://mipty507.github.io/");
+    return out.join("\n");
+  }
+  function picker() {
+    const t = tx(), have = new Set(S.stops.map(s => s.id));
+    $("itPick").innerHTML = `<h4>${esc(t.pick)}</h4><div class="g">${D.places.filter(p => !have.has(p.id)).map(p => `<button type="button" data-add="${esc(p.id)}">
+        <div class="ph" style="${p.photo ? `background-image:url('${esc(media(p.photo.src))}')` : ""}"></div><span>${esc(p.name)}<small>${esc(p.pitch)}</small></span></button>`).join("")}</div>
+      <button type="button" class="cl" id="itPc">${esc(t.close)}</button>`;
+    $("itPick").hidden = false; $("itPick").scrollTop = 0;
+    $("itPc").onclick = () => { $("itPick").hidden = true; };
+  }
+  // ---------- enregistrement : sur le téléphone tout de suite, sur le serveur (anonyme) quelques secondes après
+  let saveT = null;
+  function store(now) {
+    try { localStorage.setItem("wepa_itin", JSON.stringify(S)); } catch (e) {}
+    clearTimeout(saveT);
+    const send = () => { if (!D || !S.stops.length) return;
+      fetch(`${API}/api/itin/save`, {method: "POST", keepalive: true, headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({session, lang, level: S.level, persons: S.persons, start: S.start, back: S.back, total: totals().pp,
+                              stops: S.stops.map(s => ({id: s.id, n: s.n, acts: s.acts || []})), x: typeof MOI !== "undefined" && MOI ? 1 : 0})}).catch(() => {}); };
+    if (now) send(); else saveT = setTimeout(send, 5000);
+  }
+  function changed() { store(false); draw(); }
+
+  $("it").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const ds = b.dataset;
+    if (ds.tpl !== undefined) { S.stops = (D.templates[ds.tpl] || []).map(([id, n]) => ({id, n, acts: []})); if (!ds.tpl) picker(); return changed(); }
+    if (ds.pp) { S.persons = Math.max(1, Math.min(20, S.persons + +ds.pp)); return changed(); }
+    if (ds.lv) { S.level = +ds.lv; return changed(); }
+    if (ds.up) { const i = +ds.up; [S.stops[i - 1], S.stops[i]] = [S.stops[i], S.stops[i - 1]]; return changed(); }
+    if (ds.dn) { const i = +ds.dn; [S.stops[i + 1], S.stops[i]] = [S.stops[i], S.stops[i + 1]]; return changed(); }
+    if (ds.rm) { S.stops.splice(+ds.rm, 1); return changed(); }
+    if (ds.np) { const s = S.stops[+ds.np]; s.n = Math.min(30, s.n + 1); return changed(); }
+    if (ds.nm) { const s = S.stops[+ds.nm]; s.n = Math.max(0, s.n - 1); return changed(); }
+    if (ds.act) { const [i, id] = ds.act.split("|"), s = S.stops[+i]; s.acts = s.acts || [];
+      s.acts = s.acts.includes(id) ? s.acts.filter(x => x !== id) : [...s.acts, id]; return changed(); }
+    if (ds.add) { const p = P(ds.add); S.stops.push({id: p.id, n: p.nights, acts: []}); $("itPick").hidden = true; changed();
+      setTimeout(() => { const c = $("itBody").querySelector(`.itstop[data-i="${S.stops.length - 1}"]`); if (c) c.scrollIntoView({behavior: "smooth", block: "center"}); }, 50); return; }
+    if (ds.ask) { const p = P(S.stops[+ds.ask].id); store(true); $("it").close(); ask(tx().askq(p.name)); return; }
+  });
+  $("itX").onclick = () => { store(true); $("it").close(); };
+  $("it").addEventListener("cancel", () => store(true));
+  $("itBtn").onclick = async () => {
+    $("it").showModal(); $("itPick").hidden = true;
+    if (!D || dLang !== lang) { $("itBody").innerHTML = `<div class="itstart"><p>…</p></div>`; setBar(); }
+    try { await load(); draw(); } catch (e) { $("itBody").innerHTML = `<div class="itstart"><p>${esc(tx().err)}</p></div>`; }
+  };
+})();
+</script>
+<!-- ========== fin Wepa itinéraire ========== -->
+
 </body>
 </html>
