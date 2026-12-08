@@ -1252,6 +1252,8 @@ $("soAdd").onclick = async () => {
   .ith .x { position: absolute; right: 10px; top: 10px; width: 36px; height: 36px; border: 2px solid var(--ink); border-radius: 50%; background: #fff; color: var(--ink); font-weight: 800; cursor: pointer; }
   .itset { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; font: 700 13px Figtree, sans-serif; }
   .itset label { display: flex; align-items: center; gap: 6px; }
+  .itset input[type=date].bad { border-color: #c62828; background: #fdecea; }
+  .itbad { flex-basis: 100%; color: #fff; background: #c62828; border-radius: 8px; padding: 4px 8px; font: 700 13px Figtree, sans-serif; }
   .itset input[type=date] { border: 2px solid var(--ink); border-radius: 10px; padding: 4px 8px; font: 14px Figtree, sans-serif; background: #fff; color: var(--ink); min-height: 34px; }
   .itset .pp { display: flex; align-items: center; border: 2px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); overflow: hidden; }
   .itset .pp button { width: 32px; height: 32px; border: 0; background: none; font: 800 17px Figtree; cursor: pointer; color: var(--ink); }
@@ -1315,7 +1317,7 @@ $("soAdd").onclick = async () => {
          n: k => k === 1 ? "1 noche" : `${k} noches`, add: "➕ Añadir una etapa", pick: "¿A dónde vamos?", close: "Cerrar", ask: "💬 Preguntar a Wepa",
          askq: n => `¿Qué hacer en ${n}?`, nolink: "Sin conexión directa: pregúntale a Wepa", via: "vía", days: n => `${n} días`,
          pp: "por persona", for: (t, p) => `${t} USD para ${p}`, det: (a, b, c) => `Transporte ~${a} · alojamiento y comidas ~${b} · actividades ~${c} USD`,
-         share: "📤 Compartir", copy: "Copiar", copied: "Copiado: pégalo donde quieras", reset: "🔄 Reiniciar", resetq: "¿Borrar este itinerario y empezar de nuevo?",
+         share: "📤 Compartir", copy: "Copiar", copied: "Copiado: pégalo donde quieras", reset: "🔄 Reiniciar", resetq: "¿Borrar este itinerario y empezar de nuevo?", bad: "Fecha no válida: elige un día a partir de hoy.", resume: "↩️ Retomar mi último itinerario",
          note: "Precios estimados, por persona, sin vuelos internacionales: confírmalos antes de reservar. Guardamos tu itinerario de forma anónima para mejorar Wepa.",
          up: "Subir", down: "Bajar", del: "Quitar", hdr: "Mi itinerario por Panamá (hecho con Wepa)", err: "No pude cargar los lugares. Revisa tu conexión."},
     en: {title: "My itinerary", btn: "Create my itinerary", arrive: "Arrival", ppl: "ppl", back: "I fly out of Panama City",
@@ -1324,7 +1326,7 @@ $("soAdd").onclick = async () => {
          n: k => k === 1 ? "1 night" : `${k} nights`, add: "➕ Add a stop", pick: "Where to?", close: "Close", ask: "💬 Ask Wepa",
          askq: n => `What to do in ${n}?`, nolink: "No direct connection: ask Wepa", via: "via", days: n => `${n} days`,
          pp: "per person", for: (t, p) => `USD ${t} for ${p}`, det: (a, b, c) => `Transport ~${a} · lodging & meals ~${b} · activities ~${c} USD`,
-         share: "📤 Share", copy: "Copy", copied: "Copied: paste it anywhere", reset: "🔄 Start over", resetq: "Delete this itinerary and start over?",
+         share: "📤 Share", copy: "Copy", copied: "Copied: paste it anywhere", reset: "🔄 Start over", resetq: "Delete this itinerary and start over?", bad: "Invalid date: pick a day from today on.", resume: "↩️ Resume my last itinerary",
          note: "Estimated prices per person, excluding international flights: confirm before booking. We keep your itinerary anonymously to improve Wepa.",
          up: "Move up", down: "Move down", del: "Remove", hdr: "My Panama itinerary (made with Wepa)", err: "Couldn't load the places. Check your connection."},
     fr: {title: "Mon itinéraire", btn: "Créer mon itinéraire", arrive: "Arrivée", ppl: "pers.", back: "Je repars de Panama City",
@@ -1333,14 +1335,21 @@ $("soAdd").onclick = async () => {
          n: k => k <= 1 ? `${k} nuit` : `${k} nuits`, add: "➕ Ajouter une étape", pick: "On va où ?", close: "Fermer", ask: "💬 Demander à Wepa",
          askq: n => `Que faire à ${n} ?`, nolink: "Pas de liaison directe : demande à Wepa", via: "via", days: n => `${n} jours`,
          pp: "par personne", for: (t, p) => `${t} USD pour ${p}`, det: (a, b, c) => `Transports ~${a} · logement et repas ~${b} · activités ~${c} USD`,
-         share: "📤 Partager", copy: "Copier", copied: "Copié : colle-le où tu veux", reset: "🔄 Recommencer", resetq: "Effacer cet itinéraire et recommencer ?",
+         share: "📤 Partager", copy: "Copier", copied: "Copié : colle-le où tu veux", reset: "🔄 Recommencer", resetq: "Effacer cet itinéraire et recommencer ?", bad: "Date invalide : choisis un jour à partir d'aujourd'hui.", resume: "↩️ Reprendre mon dernier itinéraire",
          note: "Prix estimés par personne, hors vols internationaux : à confirmer avant de réserver. On garde ton itinéraire de façon anonyme pour améliorer Wepa.",
          up: "Monter", down: "Descendre", del: "Retirer", hdr: "Mon itinéraire au Panama (fait avec Wepa)", err: "Impossible de charger les lieux. Vérifie ta connexion."},
   };
   const tx = () => IT[lang] || IT.en;
   const ICON = {bus: "🚌", shuttle: "🚐", flight: "✈️", "4x4": "🚙", boat: "⛴️", taxi: "🚕"};
   let D = null, dLang = null, S = {start: "", persons: 2, level: 2, back: true, stops: []};
-  try { const s = JSON.parse(localStorage.getItem("wepa_itin") || "null"); if (s && Array.isArray(s.stops)) S = Object.assign(S, s); } catch (e) {}
+  // dates : un jour valide, d'aujourd'hui à dans 2 ans (l'arrivée ; le retour se calcule à partir des nuits)
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const dMin = () => iso(new Date()), dMax = () => { const d = new Date(); d.setFullYear(d.getFullYear() + 2); return iso(d); };
+  const okDate = v => { if (!/^\d{4}-\d{2}-\d{2}$/.test(v || "")) return false;
+    const d = new Date(v + "T12:00:00Z"); return !isNaN(d) && d.toISOString().slice(0, 10) === v && v >= dMin() && v <= dMax(); };
+  // à l'ouverture le planificateur est vierge ; le dernier itinéraire reste proposé (« Reprendre »)
+  let LAST = null;
+  try { const s = JSON.parse(localStorage.getItem("wepa_itin") || "null"); if (s && Array.isArray(s.stops) && s.stops.length) LAST = s; } catch (e) {}
   const app = document.querySelector(".app");
   if (app) app.insertBefore($("itBtn"), $("waBtn") || null);
   if (typeof HOTEL !== "undefined" && HOTEL) $("itBtn").style.display = "none";            // page d'un hôtel ou d'un socio : pas de planificateur
@@ -1374,20 +1383,26 @@ $("soAdd").onclick = async () => {
   function setBar() {
     const t = tx();
     $("itT").textContent = "🗺️ " + t.title;
-    $("itSet").innerHTML = `<label>📅 ${esc(t.arrive)} <input type="date" id="itD" value="${esc(S.start)}"></label>
+    $("itSet").innerHTML = `<label>📅 ${esc(t.arrive)} <input type="date" id="itD" value="${esc(S.start)}" min="${dMin()}" max="${dMax()}"></label>
       <span class="pp"><button type="button" data-pp="-1" aria-label="-">−</button><b>${S.persons}</b><button type="button" data-pp="1" aria-label="+">+</button></span><span>${esc(t.ppl)}</span>
       <span class="lv">${t.lv.map((l, i) => `<button type="button" data-lv="${i + 1}" class="${S.level === i + 1 ? "on" : ""}">${esc(l)}</button>`).join("")}</span>
-      <label class="bk"><input type="checkbox" id="itBack" ${S.back ? "checked" : ""}> ${esc(t.back)}</label>`;
-    $("itD").onchange = e => { S.start = e.target.value; changed(); };
+      <label class="bk"><input type="checkbox" id="itBack" ${S.back ? "checked" : ""}> ${esc(t.back)}</label>
+      <div class="itbad" id="itBad" role="alert" hidden>⚠️ ${esc(t.bad)}</div>`;
+    $("itD").onchange = e => {                             // pendant la saisie on ne redessine pas la barre (sinon le champ perd la main)
+      const v = e.target.value, ok = !v || okDate(v);
+      e.target.classList.toggle("bad", !ok); $("itBad").hidden = ok;
+      const nv = ok ? v : "";
+      if (nv !== S.start) { S.start = nv; store(false); if (D) draw(false); }
+    };
     $("itBack").onchange = e => { S.back = e.target.checked; changed(); };
   }
-  function draw() {
-    const t = tx(); setBar();
+  function draw(bar = true) {
+    const t = tx(); if (bar) setBar();
     const body = $("itBody");
     if (!S.stops.length) {
       $("itFoot").hidden = true;
       body.innerHTML = `<div class="itstart"><p>${esc(t.start)}</p>${Object.keys(D.templates).map(k => `<button type="button" data-tpl="${k}">✨ ${esc(t.from(k))}</button>`).join("")}
-        <button type="button" data-tpl="">${esc(t.empty)}</button></div>`;
+        <button type="button" data-tpl="">${esc(t.empty)}</button>${LAST ? `<button type="button" data-resume="1">${esc(t.resume)}</button>` : ""}</div>`;
       return;
     }
     let html = `<div class="itarr">${esc(t.arrival)}${day0() ? " · " + esc(fmtD(day0())) : ""}</div>`, prev = D.start, d = 0;
@@ -1432,7 +1447,7 @@ $("soAdd").onclick = async () => {
       }
       $("itMore").hidden = !$("itMore").hidden;           // ordinateur : WhatsApp, e-mail ou copier
     };
-    $("itReset").onclick = () => { if (confirm(t.resetq)) { S.stops = []; changed(); } };
+    $("itReset").onclick = () => { if (confirm(t.resetq)) { S.stops = []; S.start = ""; LAST = null; try { localStorage.removeItem("wepa_itin"); } catch (e) {} changed(); } };
     $("itAdd").onclick = picker;
   }
   function shareText(tt) {
@@ -1459,8 +1474,7 @@ $("soAdd").onclick = async () => {
         return {id: String(id).replace(/[^a-z]/g, ""), n: Math.max(0, Math.min(30, +n || 0)), acts: (a || "").split("+").filter(Boolean).map(v => v.replace(/[^a-z]/g, ""))}; });
       if (list.length) {
         S = {level: [1, 2, 3].includes(+lv) ? +lv : 2, persons: Math.max(1, Math.min(20, +pp || 1)),
-             start: /^\d{4}-\d{2}-\d{2}$/.test(st) ? st : "", back: bk !== "0", stops: list};
-        try { localStorage.setItem("wepa_itin", JSON.stringify(S)); } catch (e) {}
+             start: okDate(st) ? st : "", back: bk !== "0", stops: list};
         history.replaceState(null, "", location.pathname + location.hash);
         addEventListener("load", () => setTimeout(() => $("itBtn").click(), 300));
       }
@@ -1477,7 +1491,8 @@ $("soAdd").onclick = async () => {
   // ---------- enregistrement : sur le téléphone tout de suite, sur le serveur (anonyme) quelques secondes après
   let saveT = null;
   function store(now) {
-    try { localStorage.setItem("wepa_itin", JSON.stringify(S)); } catch (e) {}
+    if (S.start && !okDate(S.start)) S.start = "";
+    if (S.stops.length) { LAST = null; try { localStorage.setItem("wepa_itin", JSON.stringify(S)); } catch (e) {} }
     clearTimeout(saveT);
     const send = () => { if (!D || !S.stops.length) return;
       fetch(`${API}/api/itin/save`, {method: "POST", keepalive: true, headers: {"Content-Type": "application/json"},
@@ -1490,6 +1505,8 @@ $("soAdd").onclick = async () => {
   $("it").addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
     const ds = b.dataset;
+    if (ds.resume) { S = Object.assign({start: "", persons: 2, level: 2, back: true}, LAST, {stops: LAST.stops.filter(s => P(s.id))});
+      if (!okDate(S.start)) S.start = ""; LAST = null; return changed(); }
     if (ds.tpl !== undefined) { S.stops = (D.templates[ds.tpl] || []).map(([id, n]) => ({id, n, acts: []})); if (!ds.tpl) picker(); return changed(); }
     if (ds.pp) { S.persons = Math.max(1, Math.min(20, S.persons + +ds.pp)); return changed(); }
     if (ds.lv) { S.level = +ds.lv; return changed(); }
