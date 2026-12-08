@@ -1315,7 +1315,7 @@ $("soAdd").onclick = async () => {
          n: k => k === 1 ? "1 noche" : `${k} noches`, add: "➕ Añadir una etapa", pick: "¿A dónde vamos?", close: "Cerrar", ask: "💬 Preguntar a Wepa",
          askq: n => `¿Qué hacer en ${n}?`, nolink: "Sin conexión directa: pregúntale a Wepa", via: "vía", days: n => `${n} días`,
          pp: "por persona", for: (t, p) => `${t} USD para ${p}`, det: (a, b, c) => `Transporte ~${a} · alojamiento y comidas ~${b} · actividades ~${c} USD`,
-         share: "📤 Compartir", reset: "🔄 Reiniciar", resetq: "¿Borrar este itinerario y empezar de nuevo?",
+         share: "📤 Compartir", copy: "Copiar", copied: "Copiado: pégalo donde quieras", reset: "🔄 Reiniciar", resetq: "¿Borrar este itinerario y empezar de nuevo?",
          note: "Precios estimados, por persona, sin vuelos internacionales: confírmalos antes de reservar. Guardamos tu itinerario de forma anónima para mejorar Wepa.",
          up: "Subir", down: "Bajar", del: "Quitar", hdr: "Mi itinerario por Panamá (hecho con Wepa)", err: "No pude cargar los lugares. Revisa tu conexión."},
     en: {title: "My itinerary", btn: "Create my itinerary", arrive: "Arrival", ppl: "ppl", back: "I fly out of Panama City",
@@ -1324,7 +1324,7 @@ $("soAdd").onclick = async () => {
          n: k => k === 1 ? "1 night" : `${k} nights`, add: "➕ Add a stop", pick: "Where to?", close: "Close", ask: "💬 Ask Wepa",
          askq: n => `What to do in ${n}?`, nolink: "No direct connection: ask Wepa", via: "via", days: n => `${n} days`,
          pp: "per person", for: (t, p) => `USD ${t} for ${p}`, det: (a, b, c) => `Transport ~${a} · lodging & meals ~${b} · activities ~${c} USD`,
-         share: "📤 Share", reset: "🔄 Start over", resetq: "Delete this itinerary and start over?",
+         share: "📤 Share", copy: "Copy", copied: "Copied: paste it anywhere", reset: "🔄 Start over", resetq: "Delete this itinerary and start over?",
          note: "Estimated prices per person, excluding international flights: confirm before booking. We keep your itinerary anonymously to improve Wepa.",
          up: "Move up", down: "Move down", del: "Remove", hdr: "My Panama itinerary (made with Wepa)", err: "Couldn't load the places. Check your connection."},
     fr: {title: "Mon itinéraire", btn: "Créer mon itinéraire", arrive: "Arrivée", ppl: "pers.", back: "Je repars de Panama City",
@@ -1333,7 +1333,7 @@ $("soAdd").onclick = async () => {
          n: k => k <= 1 ? `${k} nuit` : `${k} nuits`, add: "➕ Ajouter une étape", pick: "On va où ?", close: "Fermer", ask: "💬 Demander à Wepa",
          askq: n => `Que faire à ${n} ?`, nolink: "Pas de liaison directe : demande à Wepa", via: "via", days: n => `${n} jours`,
          pp: "par personne", for: (t, p) => `${t} USD pour ${p}`, det: (a, b, c) => `Transports ~${a} · logement et repas ~${b} · activités ~${c} USD`,
-         share: "📤 Partager", reset: "🔄 Recommencer", resetq: "Effacer cet itinéraire et recommencer ?",
+         share: "📤 Partager", copy: "Copier", copied: "Copié : colle-le où tu veux", reset: "🔄 Recommencer", resetq: "Effacer cet itinéraire et recommencer ?",
          note: "Prix estimés par personne, hors vols internationaux : à confirmer avant de réserver. On garde ton itinéraire de façon anonyme pour améliorer Wepa.",
          up: "Monter", down: "Descendre", del: "Retirer", hdr: "Mon itinéraire au Panama (fait avec Wepa)", err: "Impossible de charger les lieux. Vérifie ta connexion."},
   };
@@ -1417,8 +1417,21 @@ $("soAdd").onclick = async () => {
     $("itFoot").innerHTML = `<div class="sum"><div><b>~${tt.pp.toLocaleString(lang)} USD</b> <span>${esc(t.pp)}</span></div>
         <span>${esc(t.days(days))}${S.persons > 1 ? " · " + esc(t.for((tt.pp * S.persons).toLocaleString(lang), S.persons + " " + t.ppl)) : ""}</span></div>
       <div class="det">${esc(t.det(tt.tr, tt.lodge, tt.act))}</div>
-      <div class="row"><a class="wa" id="itShare" target="_blank" rel="noopener">${esc(t.share)}</a><button type="button" id="itReset">${esc(t.reset)}</button></div>`;
-    $("itShare").href = "https://wa.me/?text=" + encodeURIComponent(shareText(tt));
+      <div class="row"><a class="wa" id="itShare" target="_blank" rel="noopener">${esc(t.share)}</a><button type="button" id="itReset">${esc(t.reset)}</button></div>
+      <div class="row" id="itMore" hidden><a id="itWa" target="_blank" rel="noopener">💬 WhatsApp</a><a id="itMail">✉️ Email</a><button type="button" id="itCopy">📋 ${esc(t.copy)}</button></div>
+      <div class="det" id="itMsg" role="status"></div>`;
+    const txt = shareText(tt), url = shareUrl();
+    $("itShare").href = "https://wa.me/?text=" + encodeURIComponent(txt + "\n" + url);
+    $("itWa").href = $("itShare").href;
+    $("itMail").href = "mailto:?subject=" + encodeURIComponent(t.hdr) + "&body=" + encodeURIComponent(txt + "\n\n" + url);
+    $("itCopy").onclick = async () => { try { await navigator.clipboard.writeText(txt + "\n" + url); $("itMsg").textContent = "✓ " + t.copied; } catch (er) {} };
+    $("itShare").onclick = async e => {                 // téléphone : le menu « Partager » (WhatsApp, Gmail, Messenger…)
+      e.preventDefault(); store(true);
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+        try { await navigator.share({title: t.hdr, text: txt, url}); return; } catch (er) { if (er && er.name === "AbortError") return; }
+      }
+      $("itMore").hidden = !$("itMore").hidden;           // ordinateur : WhatsApp, e-mail ou copier
+    };
     $("itReset").onclick = () => { if (confirm(t.resetq)) { S.stops = []; changed(); } };
     $("itAdd").onclick = picker;
   }
@@ -1429,8 +1442,29 @@ $("soAdd").onclick = async () => {
       const acts = p.acts.filter(x => (s.acts || []).includes(x.id)).map(x => x.name);
       out.push(`📍 ${p.name} · ${t.n(s.n)}${a ? " · " + fmtD(a) : ""}${acts.length ? "\n   " + acts.join(", ") : ""}`); d += s.n;
     }
-    out.push("", `~${tt.pp} USD ${t.pp}`, "https://mipty507.github.io/");
+    out.push("", `~${tt.pp} USD ${t.pp}`);
     return out.join("\n");
+  }
+  // le lien partagé rouvre le même itinéraire : ?it=niveau|personnes|date|retour|lieu.nuits.act+act~…
+  function shareUrl() {
+    const code = [S.level, S.persons, S.start || "", S.back ? 1 : 0,
+                  S.stops.map(s => [s.id, s.n, (s.acts || []).join("+")].join(".")).join("~")].join("|");
+    return location.origin + location.pathname + "?it=" + encodeURIComponent(code);
+  }
+  const shared = new URLSearchParams(location.search).get("it");
+  if (shared && !(typeof HOTEL !== "undefined" && HOTEL)) {
+    try {
+      const [lv, pp, st, bk, stops] = shared.split("|");
+      const list = (stops || "").split("~").filter(Boolean).slice(0, 20).map(x => { const [id, n, a] = x.split(".");
+        return {id: String(id).replace(/[^a-z]/g, ""), n: Math.max(0, Math.min(30, +n || 0)), acts: (a || "").split("+").filter(Boolean).map(v => v.replace(/[^a-z]/g, ""))}; });
+      if (list.length) {
+        S = {level: [1, 2, 3].includes(+lv) ? +lv : 2, persons: Math.max(1, Math.min(20, +pp || 1)),
+             start: /^\d{4}-\d{2}-\d{2}$/.test(st) ? st : "", back: bk !== "0", stops: list};
+        try { localStorage.setItem("wepa_itin", JSON.stringify(S)); } catch (e) {}
+        history.replaceState(null, "", location.pathname + location.hash);
+        addEventListener("load", () => setTimeout(() => $("itBtn").click(), 300));
+      }
+    } catch (e) {}
   }
   function picker() {
     const t = tx(), have = new Set(S.stops.map(s => s.id));
